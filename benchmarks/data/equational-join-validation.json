@@ -1,0 +1,44 @@
+[
+  {
+    "id": "eq-isabelle-preorder-map",
+    "family": "isabelle-tree-map",
+    "domain": "tree-equations",
+    "statement": "∀ {α β : Type} (f : α → β) (t : ATPResearch.EquationalCases.Tree α), ATPResearch.EquationalJoinCases.preorder (ATPResearch.EquationalJoinCases.mapNodes f t) = (ATPResearch.EquationalJoinCases.preorder t).map f",
+    "binders": ["A", "B", "f", "t"],
+    "focus": "t",
+    "equations": ["preorder.eq_1", "preorder.eq_2", "mapNodes.eq_1", "mapNodes.eq_2", "List.map_nil", "List.map_cons", "List.map_append"],
+    "source": "Isabelle2023 HOL-Library.Tree preorder_map"
+  },
+  {
+    "id": "eq-isabelle-postorder-map",
+    "family": "isabelle-tree-map",
+    "domain": "tree-equations",
+    "statement": "∀ {α β : Type} (f : α → β) (t : ATPResearch.EquationalCases.Tree α), ATPResearch.EquationalJoinCases.postorder (ATPResearch.EquationalJoinCases.mapNodes f t) = (ATPResearch.EquationalJoinCases.postorder t).map f",
+    "binders": ["A", "B", "f", "t"],
+    "focus": "t",
+    "equations": ["postorder.eq_1", "postorder.eq_2", "mapNodes.eq_1", "mapNodes.eq_2", "List.map_nil", "List.map_cons", "List.map_append"],
+    "source": "Isabelle2023 HOL-Library.Tree postorder_map"
+  },
+  {
+    "id": "eq-isabelle-size-map",
+    "family": "isabelle-tree-map",
+    "domain": "tree-equations",
+    "statement": "∀ {α β : Type} (f : α → β) (t : ATPResearch.EquationalCases.Tree α), ATPResearch.EquationalJoinCases.nodeCount (ATPResearch.EquationalJoinCases.mapNodes f t) = ATPResearch.EquationalJoinCases.nodeCount t",
+    "binders": ["A", "B", "f", "t"],
+    "focus": "t",
+    "equations": ["nodeCount.eq_1", "nodeCount.eq_2", "mapNodes.eq_1", "mapNodes.eq_2"],
+    "source": "Isabelle2023 HOL-Library.Tree size_map_tree"
+  },
+  {
+    "id": "eq-tip-take-drop",
+    "family": "tip-list-take-drop-recombine",
+    "domain": "list-equations",
+    "statement": "∀ {α : Type} (n : Nat) (xs : List α), xs.take n ++ xs.drop n = xs",
+    "binders": ["A", "n", "xs"],
+    "focus": "n",
+    "generalizing": ["xs"],
+    "cases": ["xs"],
+    "equations": ["List.take_nil", "List.take_zero", "List.take_succ_cons", "List.drop_nil", "List.drop_zero", "List.drop_succ_cons", "List.nil_append", "List.cons_append"],
+    "source": "isaplanner/prop_01.smt2"
+  }
+]

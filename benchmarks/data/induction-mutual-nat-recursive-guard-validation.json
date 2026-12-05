@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mutual-nat-recursive-guard-remainder",
+    "family": "divisor-guarded-growth",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatRecursiveGuardCases.choose n % 9 = ([4, 7, 5, 8, 6] : List Nat).getD (n % 5) 0",
+    "function": "choose",
+    "simp": ["choose", "previous"]
+  },
+  {
+    "id": "mutual-nat-recursive-guard-full-value",
+    "family": "full-value-guard-late-divergence",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatRecursiveGuardCases.fullValue n % 9 = ([4, 7, 5, 8, 6] : List Nat).getD (n % 5) 0",
+    "function": "fullValue",
+    "simp": ["fullValue", "fullPrevious"]
+  },
+  {
+    "id": "mutual-nat-recursive-guard-other-modulus",
+    "family": "nondivisor-guard-late-divergence",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatRecursiveGuardCases.otherModulus n % 9 = ([4, 7, 5, 8, 6] : List Nat).getD (n % 5) 0",
+    "function": "otherModulus",
+    "simp": ["otherModulus", "otherPrevious"]
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "eq-nat-sum-accumulator",
+    "family": "nat-list-sum-fold",
+    "domain": "nat-fold-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalNatAccumulatorCases.sumAcc xs 0 = xs.sum",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["sumAcc.eq_1", "sumAcc.eq_2", "List.sum_nil", "List.sum_cons", "Nat.add_assoc", "Nat.zero_add", "Nat.add_zero"],
+    "source": "Direct left fold compared with Lean's List.sum"
+  },
+  {
+    "id": "eq-nat-product-accumulator",
+    "family": "nat-list-product-fold",
+    "domain": "nat-fold-equations",
+    "statement": "∀ xs : List Nat, xs.prod = ATPResearch.EquationalNatAccumulatorCases.productAcc xs 1",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["productAcc.eq_1", "productAcc.eq_2", "List.prod_nil", "List.prod_cons", "Nat.mul_assoc", "Nat.mul_comm", "Nat.mul_left_comm", "Nat.one_mul", "Nat.mul_one"],
+    "source": "Direct left fold compared with Lean's List.prod"
+  },
+  {
+    "id": "eq-nat-factorial-accumulator",
+    "family": "nat-factorial-fold",
+    "domain": "nat-fold-equations",
+    "statement": "∀ n : Nat, ATPResearch.EquationalNatAccumulatorCases.factorialAcc n 1 = ATPResearch.EquationalNatAccumulatorCases.factorial n",
+    "binders": ["n"],
+    "focus": "n",
+    "equations": ["factorialAcc.eq_1", "factorialAcc.eq_2", "factorial.eq_1", "factorial.eq_2", "Nat.mul_assoc", "Nat.one_mul", "Nat.mul_one"],
+    "source": "Constructed comparison of direct and accumulating factorial"
+  },
+  {
+    "id": "eq-nat-sum-accumulator-false",
+    "family": "nat-list-sum-fold",
+    "domain": "nat-fold-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalNatAccumulatorCases.sumAcc xs 0 = xs.length",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["sumAcc.eq_1", "sumAcc.eq_2", "List.length_nil", "List.length_cons", "Nat.add_assoc", "Nat.zero_add", "Nat.add_zero"],
+    "source": "Constructed false control with counterexample [2]"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "exact-same-triple",
+    "domain": "arithmetic",
+    "family": "joint-exact-same-triple",
+    "statement": "∀ n : Nat, sameFirst n = n + (n + n) + 5"
+  },
+  {
+    "id": "exact-four-representations",
+    "domain": "arithmetic",
+    "family": "joint-exact-four-representations",
+    "statement": "∀ n : Nat, fourFirst n = n + n + 3"
+  },
+  {
+    "id": "exact-shifted-pair",
+    "domain": "arithmetic",
+    "family": "joint-exact-shifted-pair",
+    "statement": "∀ n : Nat, shiftLow n = n + n + 2"
+  },
+  {
+    "id": "exact-same-base-different-slope",
+    "domain": "arithmetic",
+    "family": "joint-exact-same-base-different-slope",
+    "statement": "∀ n : Nat, stationary n = 1"
+  },
+  {
+    "id": "exact-canonical-pair",
+    "domain": "arithmetic",
+    "family": "joint-exact-canonical-pair",
+    "statement": "∀ n : Nat, canonicalA n = n + 4"
+  }
+]

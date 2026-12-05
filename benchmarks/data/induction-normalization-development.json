@@ -1,0 +1,38 @@
+[
+  {
+    "id": "normalize-scaled-pair",
+    "domain": "arithmetic",
+    "family": "joint-normalize-scaled-pair",
+    "statement": "∀ n : Nat, scaledA n = 2 * n + (n * 3 + 4)"
+  },
+  {
+    "id": "normalize-signed-triple",
+    "domain": "arithmetic",
+    "family": "joint-normalize-signed-triple",
+    "statement": "∀ n : Nat, signedA n = 3 * n + 6"
+  },
+  {
+    "id": "normalize-variable-subtraction",
+    "domain": "arithmetic",
+    "family": "joint-normalize-guarded-pair",
+    "statement": "∀ n : Nat, guardedA n = n + 3"
+  },
+  {
+    "id": "normalize-crossing-subtraction",
+    "domain": "arithmetic",
+    "family": "joint-normalize-crossing-pair",
+    "statement": "∀ n : Nat, crossingA n = n + 1"
+  },
+  {
+    "id": "normalize-late-false-target",
+    "domain": "arithmetic",
+    "family": "joint-normalize-delayed-pair",
+    "statement": "∀ n : Nat, delayedA n = n + 1"
+  },
+  {
+    "id": "normalize-ordinary-recursion",
+    "domain": "arithmetic",
+    "family": "joint-normalize-ordinary-recursion",
+    "statement": "∀ n : Nat, linear n = n"
+  }
+]

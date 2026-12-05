@@ -1,0 +1,32 @@
+[
+  {
+    "id": "symbolic-equal-quadruple-slope",
+    "domain": "arithmetic",
+    "family": "joint-symbolic-equal-quadruple-slope",
+    "statement": "∀ n : Nat, sameA n = n + n + (n + n) + 2"
+  },
+  {
+    "id": "symbolic-four-function-ring",
+    "domain": "arithmetic",
+    "family": "joint-symbolic-four-function-ring",
+    "statement": "∀ n : Nat, ringA n = n + n + 4"
+  },
+  {
+    "id": "symbolic-positive-offset",
+    "domain": "arithmetic",
+    "family": "joint-symbolic-positive-offset",
+    "statement": "∀ n : Nat, small n = n + n + 1"
+  },
+  {
+    "id": "symbolic-negative-offset",
+    "domain": "arithmetic",
+    "family": "joint-symbolic-negative-offset",
+    "statement": "∀ n : Nat, high n = n + (n + n + 6)"
+  },
+  {
+    "id": "symbolic-identical-bundles",
+    "domain": "arithmetic",
+    "family": "joint-symbolic-identical-bundles",
+    "statement": "∀ n : Nat, unitA n = n"
+  }
+]

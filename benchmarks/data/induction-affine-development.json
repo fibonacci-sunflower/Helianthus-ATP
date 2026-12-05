@@ -1,0 +1,38 @@
+[
+  {
+    "id": "affine-constant-and-growing",
+    "domain": "arithmetic",
+    "family": "joint-affine-constant-and-growing",
+    "statement": "∀ n : Nat, steady n = 2"
+  },
+  {
+    "id": "affine-three-slopes",
+    "domain": "arithmetic",
+    "family": "joint-affine-three-slopes",
+    "statement": "∀ n : Nat, slow n = n + 2"
+  },
+  {
+    "id": "affine-faster-target",
+    "domain": "arithmetic",
+    "family": "joint-affine-faster-target",
+    "statement": "∀ n : Nat, stride n = n + n + n + 3"
+  },
+  {
+    "id": "affine-diverges-at-two",
+    "domain": "arithmetic",
+    "family": "joint-affine-diverges-at-two",
+    "statement": "∀ n : Nat, earlySteady n = 0"
+  },
+  {
+    "id": "affine-diverges-at-three",
+    "domain": "arithmetic",
+    "family": "joint-affine-diverges-at-three",
+    "statement": "∀ n : Nat, lateSteady n = 0"
+  },
+  {
+    "id": "affine-incorrect-target",
+    "domain": "arithmetic",
+    "family": "joint-affine-incorrect-target",
+    "statement": "∀ n : Nat, steady n = n + 2"
+  }
+]

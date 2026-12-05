@@ -1,0 +1,22 @@
+[
+  {
+    "id": "eq-reset-add-empty",
+    "family": "accumulator-reset-steps",
+    "domain": "constructor-equations",
+    "statement": "∀ t : ATPResearch.EquationalAccumulatorScreenCases.Steps, ATPResearch.EquationalAccumulatorScreenCases.addAcc t 0 = 0",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["addAcc.eq_1", "addAcc.eq_2", "addAcc.eq_3", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed true original goal with a counterexample to either append-style arithmetic invariant at reset and seed 2"
+  },
+  {
+    "id": "eq-reset-append-empty",
+    "family": "accumulator-reset-steps",
+    "domain": "constructor-equations",
+    "statement": "∀ t : ATPResearch.EquationalAccumulatorScreenCases.Steps, ATPResearch.EquationalAccumulatorScreenCases.appendAcc t [] = []",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["appendAcc.eq_1", "appendAcc.eq_2", "appendAcc.eq_3", "List.append_nil", "List.nil_append"],
+    "source": "Constructed true original goal with a counterexample to either append invariant at reset and seed [0]"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "conversion-mixed-constructors",
+    "domain": "arithmetic",
+    "family": "joint-conversion-mixed",
+    "statement": "∀ n : Nat, mixedA n = n + (2 * n + 4)"
+  },
+  {
+    "id": "conversion-successor-helper",
+    "domain": "arithmetic",
+    "family": "joint-conversion-helper",
+    "statement": "∀ n : Nat, scaleA n = 5 * n + 8"
+  },
+  {
+    "id": "conversion-truncated-control",
+    "domain": "arithmetic",
+    "family": "joint-conversion-truncation",
+    "statement": "∀ n : Nat, clipA n = 3 * n + 2"
+  }
+]

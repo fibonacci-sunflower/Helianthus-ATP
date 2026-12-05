@@ -1,0 +1,18 @@
+[
+  {
+    "id": "mutual-nat-lagged-turn-eight",
+    "domain": "mutual-nat-period-eight",
+    "family": "three-state-period-eight-lag",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatHistoryEightCases.turn n = n % 8",
+    "function": "turn",
+    "simp": ["turn", "middle", "far"]
+  },
+  {
+    "id": "mutual-nat-lagged-far-eight",
+    "domain": "mutual-nat-period-eight",
+    "family": "three-state-period-eight-lag",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatHistoryEightCases.far n = (n % 8 + 5) % 8",
+    "function": "far",
+    "simp": ["turn", "middle", "far"]
+  }
+]

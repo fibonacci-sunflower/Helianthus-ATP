@@ -1,0 +1,18 @@
+[
+  {
+    "id": "mutual-nat-conditional-remainder",
+    "family": "residue-guarded-growth",
+    "domain": "mutual-nat-period-three",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatConditionalCases.choose n % 6 = ([2, 1, 3] : List Nat).getD (n % 3) 0",
+    "function": "choose",
+    "simp": ["choose", "previous"]
+  },
+  {
+    "id": "mutual-nat-conditional-late-jump",
+    "family": "absolute-guard-late-divergence",
+    "domain": "mutual-nat-period-three",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatConditionalCases.lateChoose n % 6 = ([2, 1, 3] : List Nat).getD (n % 3) 0",
+    "function": "lateChoose",
+    "simp": ["lateChoose", "latePrevious"]
+  }
+]

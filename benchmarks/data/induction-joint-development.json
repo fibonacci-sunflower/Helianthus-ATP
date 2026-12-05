@@ -1,0 +1,44 @@
+[
+  {
+    "id": "joint-count-pair",
+    "domain": "arithmetic",
+    "family": "joint-count-pair",
+    "statement": "∀ n : Nat, countFirst n = n"
+  },
+  {
+    "id": "joint-double-triple",
+    "domain": "arithmetic",
+    "family": "joint-double-triple",
+    "statement": "∀ n : Nat, doubleFirst n = n + n"
+  },
+  {
+    "id": "joint-quiet-pair",
+    "domain": "arithmetic",
+    "family": "joint-quiet-pair",
+    "statement": "∀ n : Nat, quietFirst n = 0"
+  },
+  {
+    "id": "joint-offset-mismatch",
+    "domain": "arithmetic",
+    "family": "joint-offset-mismatch",
+    "statement": "∀ n : Nat, high n = n + 1"
+  },
+  {
+    "id": "joint-successor-mismatch",
+    "domain": "arithmetic",
+    "family": "joint-successor-mismatch",
+    "statement": "∀ n : Nat, cold n = 0"
+  },
+  {
+    "id": "joint-solo",
+    "domain": "arithmetic",
+    "family": "joint-solo",
+    "statement": "∀ n : Nat, solo n = n"
+  },
+  {
+    "id": "joint-outgoing-edge",
+    "domain": "arithmetic",
+    "family": "joint-outgoing-edge",
+    "statement": "∀ n : Nat, stem n = n"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "prop-and-swap",
+    "domain": "propositional",
+    "family": "conjunction-reordering",
+    "statement": "∀ (p q : Prop), p ∧ q → q ∧ p"
+  },
+  {
+    "id": "nat-successor-bound",
+    "domain": "arithmetic",
+    "family": "successor-bounds",
+    "statement": "∀ (m n : Nat), m < n → m + 1 ≤ n"
+  },
+  {
+    "id": "eq-unary-congruence",
+    "domain": "equality",
+    "family": "unary-congruence",
+    "statement": "∀ (f : Nat → Nat) (a b : Nat), a = b → f a = f b"
+  },
+  {
+    "id": "list-append-identity",
+    "domain": "recursive-data",
+    "family": "append-identity",
+    "statement": "∀ (xs : List Nat), xs ++ [] = xs"
+  }
+]

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "int-dvd-transfer-germain",
+    "family": "int-dvd-transfer-germain-factorization",
+    "domain": "integer-divisibility",
+    "statement": "∀ a b : Int, (4 : Int) ∣ (a^2 + 2 * a * b + 2 * b^2) * (a^2 - 2 * a * b + 2 * b^2) - a^4",
+    "source": "https://theoremoftheday.org/Binomial/GermainId/TotDGermainIdentity.pdf",
+    "expected": "true",
+    "oracle": "germain"
+  },
+  {
+    "id": "int-dvd-transfer-multinomial-cube",
+    "family": "int-dvd-transfer-multinomial",
+    "domain": "integer-divisibility",
+    "statement": "∀ a b c : Int, (3 : Int) ∣ (a + b + c)^3 - a^3 - b^3 - c^3",
+    "source": "https://ximera.osu.edu/math/combinatorics/combinatoricsBook/combinatoricsBook/multinomialTheorem/multinomialTheorem",
+    "expected": "true",
+    "oracle": "multinomial_cube"
+  },
+  {
+    "id": "int-dvd-transfer-multinomial-quartic",
+    "family": "int-dvd-transfer-multinomial",
+    "domain": "integer-divisibility",
+    "statement": "∀ a b c : Int, (12 : Int) ∣ (a + b + c)^4 - (a + b)^4 - (a + c)^4 - (b + c)^4 + a^4 + b^4 + c^4",
+    "source": "https://ximera.osu.edu/math/combinatorics/combinatoricsBook/combinatoricsBook/multinomialTheorem/multinomialTheorem",
+    "expected": "true",
+    "oracle": "multinomial_quartic"
+  },
+  {
+    "id": "int-dvd-transfer-fourth-difference",
+    "family": "int-dvd-transfer-finite-differences",
+    "domain": "integer-divisibility",
+    "statement": "∀ x : Int, (24 : Int) ∣ (x + 4)^4 - 4 * (x + 3)^4 + 6 * (x + 2)^4 - 4 * (x + 1)^4 + x^4",
+    "source": "https://egyankosh.ac.in/bitstream/123456789/31290/1/Unit-12.pdf#page=3",
+    "expected": "true",
+    "oracle": "fourth_difference"
+  },
+  {
+    "id": "int-dvd-transfer-false-modulus",
+    "family": "int-dvd-transfer-multinomial",
+    "domain": "integer-divisibility",
+    "statement": "∀ a b c : Int, (9 : Int) ∣ (a + b + c)^3 - a^3 - b^3 - c^3",
+    "source": "Constructed false variant of the sourced cube adaptation",
+    "expected": "false",
+    "oracle": "false_modulus"
+  },
+  {
+    "id": "int-dvd-transfer-fermat-cube",
+    "family": "int-dvd-transfer-fermat-congruence",
+    "domain": "integer-divisibility",
+    "statement": "∀ x : Int, (3 : Int) ∣ x^3 - x",
+    "source": "https://www.james-renshaw.me.uk/math1001/chapter-prime-modulus.html",
+    "expected": "true",
+    "oracle": "fermat_cube"
+  },
+  {
+    "id": "int-dvd-transfer-cube-congruence",
+    "family": "int-dvd-transfer-congruence-powers",
+    "domain": "integer-divisibility",
+    "statement": "∀ d x y : Int, d ∣ x - y → d ∣ x^3 - y^3",
+    "source": "https://www3.cs.stonybrook.edu/~pramod.ganapathi/doc/discrete-mathematics/sequences.html",
+    "expected": "true",
+    "oracle": "cube_congruence"
+  }
+]

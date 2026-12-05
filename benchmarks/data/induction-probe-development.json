@@ -1,0 +1,32 @@
+[
+  {
+    "id": "probe-equal-pair",
+    "domain": "arithmetic",
+    "family": "joint-probe-equal-pair",
+    "statement": "∀ n : Nat, accumulateFirst n = n + (n + n) + 8"
+  },
+  {
+    "id": "probe-signed-triple",
+    "domain": "arithmetic",
+    "family": "joint-probe-signed-triple",
+    "statement": "∀ n : Nat, shiftA n = n + n + 4"
+  },
+  {
+    "id": "probe-three-distinct-bundles",
+    "domain": "arithmetic",
+    "family": "joint-probe-three-distinct-bundles",
+    "statement": "∀ n : Nat, loopA n = n + n + n + 3"
+  },
+  {
+    "id": "probe-duplicate-bundles",
+    "domain": "arithmetic",
+    "family": "joint-probe-duplicate-bundles",
+    "statement": "∀ n : Nat, identityFront n = n"
+  },
+  {
+    "id": "probe-late-companion-deviation",
+    "domain": "arithmetic",
+    "family": "joint-probe-late-companion-deviation",
+    "statement": "∀ n : Nat, calm n = 0"
+  }
+]

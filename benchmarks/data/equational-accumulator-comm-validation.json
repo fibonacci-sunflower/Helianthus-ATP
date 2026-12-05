@@ -1,0 +1,22 @@
+[
+  {
+    "id": "eq-comm-mul-false",
+    "family": "accumulator-comm-scale-length",
+    "domain": "nat-fold-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalCommutativeScreenCases.scaleAcc xs 1 = xs.length + 1",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["scaleAcc.eq_1", "scaleAcc.eq_2", "List.length_nil", "List.length_cons", "Nat.mul_assoc", "Nat.mul_one", "Nat.one_mul"],
+    "source": "Constructed false multiplicative fold with a singleton zero counterexample"
+  },
+  {
+    "id": "eq-comm-append-orientation",
+    "family": "accumulator-emit-steps",
+    "domain": "list-equations",
+    "statement": "∀ t : ATPResearch.EquationalCommutativeScreenCases.Steps, ATPResearch.EquationalCommutativeScreenCases.emitAcc t [] = ATPResearch.EquationalCommutativeScreenCases.emit t",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["emitAcc.eq_1", "emitAcc.eq_4", "emitAcc_push", "emit.eq_1", "emit.eq_2", "emit.eq_3", "List.append_nil", "List.nil_append", "List.cons_append", "List.append_assoc"],
+    "source": "Constructed append fold whose prefix invariant is false and suffix invariant is true"
+  }
+]

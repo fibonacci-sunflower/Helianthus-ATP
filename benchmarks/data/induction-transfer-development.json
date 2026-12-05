@@ -1,0 +1,104 @@
+[
+  {
+    "id": "transfer-swap-sum",
+    "domain": "arithmetic",
+    "family": "transfer-nat-swapping-state",
+    "focus": "n",
+    "statement": "∀ (n a b : Nat), swapSum n a b = a + b + n",
+    "simp": [
+      "swapSum",
+      "Nat.succ_eq_add_one",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "transfer-flip-count",
+    "domain": "arithmetic",
+    "family": "transfer-nat-boolean-state",
+    "focus": "n",
+    "statement": "∀ (n : Nat) (flag : Bool) (acc : Nat), flipCount n flag acc = acc + n",
+    "simp": [
+      "flipCount",
+      "Nat.succ_eq_add_one",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "transfer-emit-twice",
+    "domain": "recursive-data",
+    "family": "transfer-list-growing-output",
+    "focus": "xs",
+    "statement": "∀ (xs out : List Nat), emitTwice xs out = out ++ xs.flatMap (fun x => [x, x])",
+    "simp": [
+      "emitTwice",
+      "List.append_assoc"
+    ]
+  },
+  {
+    "id": "transfer-double-size",
+    "domain": "recursive-data",
+    "family": "transfer-list-multiplicity-measure",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat), doubleSize xs = xs.length + xs.length",
+    "simp": [
+      "doubleSize",
+      "Nat.succ_eq_add_one",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "transfer-size-alias",
+    "domain": "recursive-data",
+    "family": "transfer-list-wrapped-measure",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat), doubleSizeAlias xs = xs.length + xs.length",
+    "simp": [
+      "doubleSizeAlias",
+      "doubleSize",
+      "Nat.succ_eq_add_one",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "transfer-take-budget",
+    "domain": "arithmetic",
+    "family": "transfer-nat-list-budget",
+    "focus": "n",
+    "statement": "∀ (n : Nat) (xs : List Nat), takeBudget n xs = xs.take n",
+    "simp": [
+      "takeBudget",
+      "List.take"
+    ]
+  },
+  {
+    "id": "transfer-mutual-count",
+    "domain": "arithmetic",
+    "family": "transfer-nat-mutual-count",
+    "focus": "n",
+    "statement": "∀ (n : Nat), stepLeft n = n",
+    "simp": [
+      "stepLeft",
+      "stepRight"
+    ]
+  },
+  {
+    "id": "transfer-mirror-tips",
+    "domain": "recursive-data",
+    "family": "transfer-tree-mirror-measure",
+    "focus": "tree",
+    "statement": "∀ (tree : Tree), tips (mirror tree) = tips tree",
+    "simp": [
+      "tips",
+      "mirror",
+      "Nat.add_comm"
+    ]
+  }
+]

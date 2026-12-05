@@ -1,0 +1,98 @@
+[
+  {
+    "id": "eq-external-ocaml-length",
+    "family": "ocaml-length-loop",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalExternalRefutationCases.lengthAux xs 0 = xs.length",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["lengthAux.eq_1", "lengthAux.eq_2", "List.length_nil", "List.length_cons", "Nat.add_assoc", "Nat.add_comm", "Nat.add_left_comm", "Nat.add_zero", "Nat.zero_add"],
+    "source": "OCaml 5.3.0 List.length_aux, compared with ordinary length over finite lists",
+    "expected": "true",
+    "oracle": "length_eq"
+  },
+  {
+    "id": "eq-external-ocaml-length-sum-false",
+    "family": "ocaml-length-loop",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalExternalRefutationCases.lengthAux xs 0 = xs.sum",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["lengthAux.eq_1", "lengthAux.eq_2", "List.sum_nil", "List.sum_cons", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed false alternative for OCaml 5.3.0 List.length_aux",
+    "expected": "false",
+    "oracle": "length_ne_sum"
+  },
+  {
+    "id": "eq-external-ocaml-find-index",
+    "family": "ocaml-find-index",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalExternalRefutationCases.firstIndexAux xs 0 = ATPResearch.EquationalExternalRefutationCases.firstIndex xs",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["firstIndexAux.eq_1", "firstIndexAux.eq_2", "firstIndex.eq_1", "firstIndex.eq_2", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "OCaml 5.3.0 List.find_index specialized to the first occurrence of 1",
+    "expected": "true",
+    "oracle": "index_eq"
+  },
+  {
+    "id": "eq-external-ocaml-index-value-false",
+    "family": "ocaml-find-index",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalExternalRefutationCases.firstIndexAux xs 0 = xs.find? ATPResearch.EquationalExternalRefutationCases.isOne",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["firstIndexAux.eq_1", "firstIndexAux.eq_2"],
+    "source": "Constructed false alternative comparing the index with the matched value",
+    "expected": "false",
+    "oracle": "index_ne_value"
+  },
+  {
+    "id": "eq-external-lean-array-prefix",
+    "family": "lean-array-takewhile",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalExternalRefutationCases.takePositive xs = xs.takeWhile ATPResearch.EquationalExternalRefutationCases.positive",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["takePositive.eq_1", "takePositiveAux.eq_1", "takePositiveAux.eq_2", "List.takeWhile_nil", "List.takeWhile_cons", "Array.toList_push", "List.append_assoc"],
+    "source": "Lean 4.36.0 List.takeWhileTR.go specialized to positive natural numbers",
+    "expected": "true",
+    "oracle": "prefix_eq"
+  },
+  {
+    "id": "eq-external-lean-prefix-filter-false",
+    "family": "lean-array-takewhile",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalExternalRefutationCases.takePositive xs = xs.filter ATPResearch.EquationalExternalRefutationCases.positive",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["takePositive.eq_1", "takePositiveAux.eq_1", "takePositiveAux.eq_2", "List.filter_nil", "List.filter_cons", "Array.toList_push"],
+    "source": "Constructed false alternative confusing a prefix with a filter",
+    "expected": "false",
+    "oracle": "prefix_ne_filter"
+  },
+  {
+    "id": "eq-external-sicp-leaves",
+    "family": "sicp-count-leaves-fringe",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalExternalRefutationCases.SExp, ATPResearch.EquationalExternalRefutationCases.countLeaves t = (ATPResearch.EquationalExternalRefutationCases.fringe t).length",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["countLeaves.eq_1", "countLeaves.eq_2", "countLeaves.eq_3", "fringe.eq_1", "fringe.eq_2", "fringe.eq_3", "List.length_nil", "List.length_cons", "List.length_append"],
+    "source": "SICP section 2.2.2 count-leaves and exercise 2.28 fringe specification",
+    "expected": "true",
+    "oracle": "leaves_eq"
+  },
+  {
+    "id": "eq-external-sicp-fringe-reverse-false",
+    "family": "sicp-count-leaves-fringe",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalExternalRefutationCases.SExp, ATPResearch.EquationalExternalRefutationCases.fringe t = (ATPResearch.EquationalExternalRefutationCases.fringe t).reverse",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["fringe.eq_1", "fringe.eq_2", "fringe.eq_3", "List.reverse_nil", "List.reverse_cons", "List.nil_append", "List.cons_append", "List.append_assoc"],
+    "source": "Constructed false reversal claim for the SICP fringe specification",
+    "expected": "false",
+    "oracle": "fringe_ne_reverse"
+  }
+]

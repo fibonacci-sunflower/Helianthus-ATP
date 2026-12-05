@@ -1,0 +1,42 @@
+[
+  {
+    "id": "eq-helper-list-header-false",
+    "family": "accumulator-helper-list-header",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalHelperScreenCases.headerAcc xs 0 = xs.sum",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["headerAcc.eq_1", "headerAcc.eq_2", "headerCode.eq_1", "headerCode.eq_2", "List.sum_nil", "List.sum_cons", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed reset selected by a numeric list header helper"
+  },
+  {
+    "id": "eq-helper-list-wrapper-false",
+    "family": "accumulator-helper-list-header",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalHelperScreenCases.wrappedAcc xs 0 = xs.sum",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["wrappedAcc.eq_1", "wrappedAcc.eq_2", "wrappedCode.eq_1", "headerCode.eq_1", "headerCode.eq_2", "List.sum_nil", "List.sum_cons", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Same false list target with the deciding helper behind a wrapper"
+  },
+  {
+    "id": "eq-helper-tree-branch-false",
+    "family": "accumulator-helper-tree-branch",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalHelperScreenCases.Tree, ATPResearch.EquationalHelperScreenCases.branchAcc t 0 = ATPResearch.EquationalHelperScreenCases.weight t",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["branchAcc.eq_1", "branchAcc.eq_2", "allowBranch.eq_1", "allowBranch.eq_2", "weight.eq_1", "weight.eq_2", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed reset selected by the false branch of a two-argument Bool helper"
+  },
+  {
+    "id": "eq-helper-list-normal",
+    "family": "accumulator-helper-list-total",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalHelperScreenCases.normalAcc xs 0 = xs.sum",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["normalAcc.eq_1", "normalAcc.eq_2", "normalCode.eq_1", "normalCode.eq_2", "List.sum_nil", "List.sum_cons", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add", "Nat.zero_ne_add_one", "ite_false"],
+    "source": "Constructed true list fold with a helper whose guard never resets"
+  }
+]

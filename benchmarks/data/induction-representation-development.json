@@ -1,0 +1,32 @@
+[
+  {
+    "id": "representation-mixed-triple",
+    "domain": "arithmetic",
+    "family": "joint-representation-mixed-triple",
+    "statement": "∀ n : Nat, primary n = n + n + 4"
+  },
+  {
+    "id": "representation-same-slope-offset",
+    "domain": "arithmetic",
+    "family": "joint-representation-same-slope-offset",
+    "statement": "∀ n : Nat, low n = n + n + n + 3"
+  },
+  {
+    "id": "representation-nonaffine-target",
+    "domain": "arithmetic",
+    "family": "joint-representation-nonaffine-target",
+    "statement": "∀ n : Nat, pulsed n = pulse n"
+  },
+  {
+    "id": "representation-multiplicative-syntax",
+    "domain": "arithmetic",
+    "family": "joint-representation-multiplicative-syntax",
+    "statement": "∀ n : Nat, scaleA n = 2 * n + 3"
+  },
+  {
+    "id": "representation-inline-nonaffine",
+    "domain": "arithmetic",
+    "family": "joint-representation-nonaffine-target",
+    "statement": "∀ n : Nat, inlinePulsed n = (if n = 3 then 2 else 0)"
+  }
+]

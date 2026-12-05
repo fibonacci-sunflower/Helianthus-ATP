@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prop-disjunction-elim",
+    "domain": "propositional",
+    "family": "disjunction-elimination",
+    "statement": "∀ (p q r : Prop), (p → r) → (q → r) → p ∨ q → r"
+  },
+  {
+    "id": "int-incompatible-bounds",
+    "domain": "arithmetic",
+    "family": "incompatible-bounds",
+    "statement": "∀ (x y : Int), x ≤ y - 2 → y ≤ x + 1 → False"
+  },
+  {
+    "id": "nat-double-order",
+    "domain": "arithmetic",
+    "family": "monotone-scaling",
+    "statement": "∀ (x y : Nat), x + x ≤ y + y → x ≤ y"
+  },
+  {
+    "id": "eq-binary-chain",
+    "domain": "equality",
+    "family": "chained-binary-congruence",
+    "statement": "∀ (f : Nat → Nat → Nat) (a b c d : Nat), a = b → b = c → f a d = f c d"
+  },
+  {
+    "id": "list-map-identity",
+    "domain": "recursive-data",
+    "family": "map-identity",
+    "statement": "∀ (xs : List Nat), List.map (fun x => x) xs = xs"
+  },
+  {
+    "id": "list-length-reverse",
+    "domain": "recursive-data",
+    "family": "length-under-reversal",
+    "statement": "∀ (xs : List Nat), xs.reverse.length = xs.length"
+  }
+]

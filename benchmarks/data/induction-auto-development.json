@@ -1,0 +1,32 @@
+[
+  {
+    "id": "induction-order-tagged-last",
+    "family": "list-accumulator-tag",
+    "domain": "recursive-data",
+    "statement": "∀ (acc tag : Nat) (xs : List Nat), countTagged xs acc tag = acc + xs.length + tag"
+  },
+  {
+    "id": "induction-order-bump-last",
+    "family": "nat-double-accumulator",
+    "domain": "arithmetic",
+    "statement": "∀ (a b n : Nat), bumpBoth n a b = (a + n) + (b + n)"
+  },
+  {
+    "id": "induction-order-reverse-swapped",
+    "family": "list-accumulator-reversal",
+    "domain": "recursive-data",
+    "statement": "∀ (acc xs : List Nat), reverseOnto xs acc = xs.reverse ++ acc"
+  },
+  {
+    "id": "induction-order-tagged-after-three",
+    "family": "list-accumulator-tag",
+    "domain": "recursive-data",
+    "statement": "∀ (acc tag u : Nat) (xs : List Nat), countTagged xs acc tag + u = acc + xs.length + tag + u"
+  },
+  {
+    "id": "induction-order-fixed-point-last",
+    "family": "nat-accumulator-fixed-point",
+    "domain": "arithmetic",
+    "statement": "∀ (a n : Nat), capWalk n (a - a) = 0"
+  }
+]

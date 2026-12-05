@@ -1,0 +1,38 @@
+[
+  {
+    "id": "eq-option-stride-two-slots",
+    "family": "option-slot-stride",
+    "domain": "list-equations",
+    "statement": "∀ (elem : Type) (keep : elem → Bool) (xs : List elem), ATPResearch.EquationalOptionOffsetCases.slotSpec keep xs = ATPResearch.EquationalOptionOffsetCases.slot keep xs",
+    "binders": ["elem", "keep", "xs"],
+    "focus": "xs",
+    "equations": ["slot.eq_1", "slotAux.eq_1", "slotAux.eq_2", "slotSpec.eq_1", "slotSpec.eq_2", "Nat.add_assoc", "Nat.add_comm", "Nat.add_left_comm", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed polymorphic slot search with a two-slot stride, an empty-seed wrapper, and reversed goal orientation",
+    "expected": "true",
+    "oracle": "slot_eq"
+  },
+  {
+    "id": "eq-option-one-based-first-false",
+    "family": "option-one-based-search",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Bool, ATPResearch.EquationalOptionOffsetCases.firstFalseAux xs 0 = ATPResearch.EquationalOptionOffsetCases.firstFalse xs",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["firstFalseAux.eq_1", "firstFalseAux.eq_2", "firstFalse.eq_1", "firstFalse.eq_2", "Nat.succ_eq_add_one", "Nat.add_assoc", "Nat.add_comm", "Nat.add_left_comm", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed one-based first-false search that increments on the first guard branch and returns a shifted value on a hit",
+    "expected": "true",
+    "oracle": "first_false_eq"
+  },
+  {
+    "id": "eq-option-one-based-off-by-one",
+    "family": "option-one-based-search",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Bool, ATPResearch.EquationalOptionOffsetCases.firstFalseAux xs 0 = (ATPResearch.EquationalOptionOffsetCases.firstFalse xs).map Nat.succ",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["firstFalseAux.eq_1", "firstFalseAux.eq_2", "firstFalse.eq_1", "firstFalse.eq_2", "Nat.succ_eq_add_one", "Nat.add_assoc", "Nat.add_comm", "Nat.add_left_comm", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed false alternative shifting an already one-based index",
+    "expected": "false",
+    "oracle": "first_false_ne_succ"
+  }
+]

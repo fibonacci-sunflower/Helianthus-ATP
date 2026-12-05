@@ -1,0 +1,113 @@
+[
+  {
+    "id": "eq-tip-append-assoc",
+    "domain": "list-equations",
+    "family": "tip-list-append-structure",
+    "statement": "∀ {α : Type} (xs ys zs : List α), (xs ++ ys) ++ zs = xs ++ (ys ++ zs)",
+    "focus": "xs",
+    "equations": [
+      "List.nil_append",
+      "List.cons_append"
+    ],
+    "source": "prod/lemma_22.smt2",
+    "binders": [
+      "A",
+      "xs",
+      "ys",
+      "zs"
+    ]
+  },
+  {
+    "id": "eq-tip-reverse-length",
+    "domain": "list-equations",
+    "family": "tip-list-reverse-measure",
+    "statement": "∀ {α : Type} (xs : List α), xs.reverse.length = xs.length",
+    "focus": "xs",
+    "equations": [
+      "List.reverse_nil",
+      "List.reverse_cons",
+      "List.length_nil",
+      "List.length_cons",
+      "List.length_append"
+    ],
+    "source": "prod/prop_05.smt2",
+    "binders": [
+      "A",
+      "xs"
+    ]
+  },
+  {
+    "id": "eq-tip-drop-map",
+    "domain": "list-equations",
+    "family": "tip-list-map-drop",
+    "statement": "∀ {α β : Type} (n : Nat) (f : α → β) (xs : List α), (xs.map f).drop n = (xs.drop n).map f",
+    "focus": "n",
+    "generalizing": [
+      "xs"
+    ],
+    "cases": [
+      "xs"
+    ],
+    "equations": [
+      "List.map_nil",
+      "List.map_cons",
+      "List.drop_nil",
+      "List.drop_zero",
+      "List.drop_succ_cons"
+    ],
+    "source": "isaplanner/prop_12.smt2",
+    "binders": [
+      "A",
+      "B",
+      "n",
+      "f",
+      "xs"
+    ]
+  },
+  {
+    "id": "eq-tip-tree-flatten",
+    "domain": "tree-equations",
+    "family": "tip-tree-flatten-accumulator",
+    "statement": "∀ {α : Type} (t : ATPResearch.EquationalCases.Tree α), ATPResearch.EquationalCases.flattenAcc t [] = ATPResearch.EquationalCases.flatten t",
+    "focus": "t",
+    "equations": [
+      "flatten.eq_1",
+      "flatten.eq_2",
+      "flattenAcc.eq_1",
+      "flattenAcc.eq_2",
+      "List.nil_append",
+      "List.cons_append",
+      "List.append_assoc"
+    ],
+    "source": "tip2015/tree_Flatten2.smt2",
+    "binders": [
+      "A",
+      "t"
+    ]
+  },
+  {
+    "id": "eq-tree-flatten-generalized",
+    "domain": "tree-equations",
+    "family": "tip-tree-flatten-accumulator",
+    "statement": "∀ {α : Type} (t : ATPResearch.EquationalCases.Tree α) (acc : List α), ATPResearch.EquationalCases.flattenAcc t acc = ATPResearch.EquationalCases.flatten t ++ acc",
+    "focus": "t",
+    "generalizing": [
+      "acc"
+    ],
+    "equations": [
+      "flatten.eq_1",
+      "flatten.eq_2",
+      "flattenAcc.eq_1",
+      "flattenAcc.eq_2",
+      "List.nil_append",
+      "List.cons_append",
+      "List.append_assoc"
+    ],
+    "source": "constructed strengthened variant of tip2015/tree_Flatten2.smt2",
+    "binders": [
+      "A",
+      "t",
+      "acc"
+    ]
+  }
+]

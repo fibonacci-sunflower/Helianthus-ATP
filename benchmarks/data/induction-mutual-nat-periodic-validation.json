@@ -1,0 +1,43 @@
+[
+  {
+    "id": "mutual-nat-clock",
+    "domain": "mutual-nat-period-three",
+    "family": "three-state-periodic-clock",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatPeriodicCases.clock n = n % 3",
+    "function": "clock",
+    "simp": ["clock", "nextPhase", "lastPhase"]
+  },
+  {
+    "id": "mutual-nat-next-phase",
+    "domain": "mutual-nat-period-three",
+    "family": "three-state-periodic-clock",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatPeriodicCases.nextPhase n = (n % 3 + 1) % 3",
+    "function": "nextPhase",
+    "simp": ["clock", "nextPhase", "lastPhase"]
+  },
+  {
+    "id": "mutual-nat-dial",
+    "domain": "mutual-nat-period-four",
+    "family": "periodic-dial-mirror",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatPeriodicCases.dial n = Nat.mod n 4",
+    "function": "dial",
+    "simp": ["dial", "mirrorDial"]
+  },
+  {
+    "id": "mutual-nat-mirror-dial",
+    "domain": "mutual-nat-period-four",
+    "family": "periodic-dial-mirror",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatPeriodicCases.mirrorDial n = 3 - n % 4",
+    "function": "mirrorDial",
+    "simp": ["dial", "mirrorDial"]
+  },
+  {
+    "id": "mutual-nat-late-jump",
+    "domain": "mutual-nat-periodic-negative",
+    "family": "periodic-drift-negative",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatPeriodicCases.drift n = n % 3",
+    "function": "drift",
+    "simp": ["drift", "lateJump"],
+    "expected": "open"
+  }
+]

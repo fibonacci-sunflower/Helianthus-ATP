@@ -1,0 +1,68 @@
+[
+  {
+    "id": "horn-chain-8",
+    "domain": "propositional",
+    "family": "horn-chains",
+    "statement": "∀ (p0 p1 p2 p3 p4 p5 p6 p7 p8 : Prop),\n  p0 →\n  (p0 → p1) →\n  (p1 → p2) →\n  (p2 → p3) →\n  (p3 → p4) →\n  (p4 → p5) →\n  (p5 → p6) →\n  (p6 → p7) →\n  (p7 → p8) →\n  p8"
+  },
+  {
+    "id": "horn-chain-24",
+    "domain": "propositional",
+    "family": "horn-chains",
+    "statement": "∀ (p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 : Prop),\n  p0 →\n  (p0 → p1) →\n  (p1 → p2) →\n  (p2 → p3) →\n  (p3 → p4) →\n  (p4 → p5) →\n  (p5 → p6) →\n  (p6 → p7) →\n  (p7 → p8) →\n  (p8 → p9) →\n  (p9 → p10) →\n  (p10 → p11) →\n  (p11 → p12) →\n  (p12 → p13) →\n  (p13 → p14) →\n  (p14 → p15) →\n  (p15 → p16) →\n  (p16 → p17) →\n  (p17 → p18) →\n  (p18 → p19) →\n  (p19 → p20) →\n  (p20 → p21) →\n  (p21 → p22) →\n  (p22 → p23) →\n  (p23 → p24) →\n  p24"
+  },
+  {
+    "id": "horn-distractors-16",
+    "domain": "propositional",
+    "family": "horn-irrelevant-fanout",
+    "statement": "∀ (d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 p q r s : Prop),\n  d0 →\n  (d0 → d1) →\n  (d0 → d2) →\n  (d0 → d3) →\n  (d0 → d4) →\n  (d0 → d5) →\n  (d0 → d6) →\n  (d0 → d7) →\n  (d0 → d8) →\n  (d0 → d9) →\n  (d0 → d10) →\n  (d0 → d11) →\n  (d0 → d12) →\n  (d0 → d13) →\n  (d0 → d14) →\n  (d0 → d15) →\n  (d0 → d16) →\n  p →\n  (p → q) →\n  (q → r) →\n  (r → s) →\n  s"
+  },
+  {
+    "id": "horn-distractors-64",
+    "domain": "propositional",
+    "family": "horn-irrelevant-fanout",
+    "statement": "∀ (d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39 d40 d41 d42 d43 d44 d45 d46 d47 d48 d49 d50 d51 d52 d53 d54 d55 d56 d57 d58 d59 d60 d61 d62 d63 d64 p q r s : Prop),\n  d0 →\n  (d0 → d1) →\n  (d0 → d2) →\n  (d0 → d3) →\n  (d0 → d4) →\n  (d0 → d5) →\n  (d0 → d6) →\n  (d0 → d7) →\n  (d0 → d8) →\n  (d0 → d9) →\n  (d0 → d10) →\n  (d0 → d11) →\n  (d0 → d12) →\n  (d0 → d13) →\n  (d0 → d14) →\n  (d0 → d15) →\n  (d0 → d16) →\n  (d0 → d17) →\n  (d0 → d18) →\n  (d0 → d19) →\n  (d0 → d20) →\n  (d0 → d21) →\n  (d0 → d22) →\n  (d0 → d23) →\n  (d0 → d24) →\n  (d0 → d25) →\n  (d0 → d26) →\n  (d0 → d27) →\n  (d0 → d28) →\n  (d0 → d29) →\n  (d0 → d30) →\n  (d0 → d31) →\n  (d0 → d32) →\n  (d0 → d33) →\n  (d0 → d34) →\n  (d0 → d35) →\n  (d0 → d36) →\n  (d0 → d37) →\n  (d0 → d38) →\n  (d0 → d39) →\n  (d0 → d40) →\n  (d0 → d41) →\n  (d0 → d42) →\n  (d0 → d43) →\n  (d0 → d44) →\n  (d0 → d45) →\n  (d0 → d46) →\n  (d0 → d47) →\n  (d0 → d48) →\n  (d0 → d49) →\n  (d0 → d50) →\n  (d0 → d51) →\n  (d0 → d52) →\n  (d0 → d53) →\n  (d0 → d54) →\n  (d0 → d55) →\n  (d0 → d56) →\n  (d0 → d57) →\n  (d0 → d58) →\n  (d0 → d59) →\n  (d0 → d60) →\n  (d0 → d61) →\n  (d0 → d62) →\n  (d0 → d63) →\n  (d0 → d64) →\n  p →\n  (p → q) →\n  (q → r) →\n  (r → s) →\n  s"
+  },
+  {
+    "id": "horn-diamonds-6",
+    "domain": "propositional",
+    "family": "horn-diamonds",
+    "statement": "∀ (p0 l0 r0 p1 l1 r1 p2 l2 r2 p3 l3 r3 p4 l4 r4 p5 l5 r5 p6 : Prop),\n  p0 →\n  (p0 → l0) →\n  (p0 → r0) →\n  (l0 → r0 → p1) →\n  (p1 → l1) →\n  (p1 → r1) →\n  (l1 → r1 → p2) →\n  (p2 → l2) →\n  (p2 → r2) →\n  (l2 → r2 → p3) →\n  (p3 → l3) →\n  (p3 → r3) →\n  (l3 → r3 → p4) →\n  (p4 → l4) →\n  (p4 → r4) →\n  (l4 → r4 → p5) →\n  (p5 → l5) →\n  (p5 → r5) →\n  (l5 → r5 → p6) →\n  p6"
+  },
+  {
+    "id": "horn-alternative-short-first-48",
+    "domain": "propositional",
+    "family": "horn-competing-producers",
+    "statement": "∀ (p target d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39 d40 d41 d42 d43 d44 d45 d46 d47 d48 : Prop),\n  p →\n  (p → target) →\n  (d0 → target) →\n  (d1 → d0) →\n  (d2 → d1) →\n  (d3 → d2) →\n  (d4 → d3) →\n  (d5 → d4) →\n  (d6 → d5) →\n  (d7 → d6) →\n  (d8 → d7) →\n  (d9 → d8) →\n  (d10 → d9) →\n  (d11 → d10) →\n  (d12 → d11) →\n  (d13 → d12) →\n  (d14 → d13) →\n  (d15 → d14) →\n  (d16 → d15) →\n  (d17 → d16) →\n  (d18 → d17) →\n  (d19 → d18) →\n  (d20 → d19) →\n  (d21 → d20) →\n  (d22 → d21) →\n  (d23 → d22) →\n  (d24 → d23) →\n  (d25 → d24) →\n  (d26 → d25) →\n  (d27 → d26) →\n  (d28 → d27) →\n  (d29 → d28) →\n  (d30 → d29) →\n  (d31 → d30) →\n  (d32 → d31) →\n  (d33 → d32) →\n  (d34 → d33) →\n  (d35 → d34) →\n  (d36 → d35) →\n  (d37 → d36) →\n  (d38 → d37) →\n  (d39 → d38) →\n  (d40 → d39) →\n  (d41 → d40) →\n  (d42 → d41) →\n  (d43 → d42) →\n  (d44 → d43) →\n  (d45 → d44) →\n  (d46 → d45) →\n  (d47 → d46) →\n  (d48 → d47) →\n  target"
+  },
+  {
+    "id": "horn-alternative-long-first-48",
+    "domain": "propositional",
+    "family": "horn-competing-producers",
+    "statement": "∀ (p target d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39 d40 d41 d42 d43 d44 d45 d46 d47 d48 : Prop),\n  p →\n  (d0 → target) →\n  (p → target) →\n  (d1 → d0) →\n  (d2 → d1) →\n  (d3 → d2) →\n  (d4 → d3) →\n  (d5 → d4) →\n  (d6 → d5) →\n  (d7 → d6) →\n  (d8 → d7) →\n  (d9 → d8) →\n  (d10 → d9) →\n  (d11 → d10) →\n  (d12 → d11) →\n  (d13 → d12) →\n  (d14 → d13) →\n  (d15 → d14) →\n  (d16 → d15) →\n  (d17 → d16) →\n  (d18 → d17) →\n  (d19 → d18) →\n  (d20 → d19) →\n  (d21 → d20) →\n  (d22 → d21) →\n  (d23 → d22) →\n  (d24 → d23) →\n  (d25 → d24) →\n  (d26 → d25) →\n  (d27 → d26) →\n  (d28 → d27) →\n  (d29 → d28) →\n  (d30 → d29) →\n  (d31 → d30) →\n  (d32 → d31) →\n  (d33 → d32) →\n  (d34 → d33) →\n  (d35 → d34) →\n  (d36 → d35) →\n  (d37 → d36) →\n  (d38 → d37) →\n  (d39 → d38) →\n  (d40 → d39) →\n  (d41 → d40) →\n  (d42 → d41) →\n  (d43 → d42) →\n  (d44 → d43) →\n  (d45 → d44) →\n  (d46 → d45) →\n  (d47 → d46) →\n  (d48 → d47) →\n  target"
+  },
+  {
+    "id": "horn-late-subscription",
+    "domain": "propositional",
+    "family": "horn-late-premise-witness",
+    "statement": "∀ (p q r t : Prop),\n  p →\n  (p → q → t) →\n  (r → q) →\n  (p → p → r) →\n  t"
+  },
+  {
+    "id": "horn-repeated-premise",
+    "domain": "propositional",
+    "family": "horn-premise-multiplicity",
+    "statement": "∀ (p q : Prop),\n  p →\n  p →\n  (p → p → q) →\n  q"
+  },
+  {
+    "id": "horn-seeded-cycle",
+    "domain": "propositional",
+    "family": "horn-cycles",
+    "statement": "∀ (p q r : Prop),\n  p →\n  (p → q) →\n  (q → p) →\n  (q → r) →\n  r"
+  },
+  {
+    "id": "horn-unseeded-cycle",
+    "domain": "propositional",
+    "family": "horn-cycles",
+    "statement": "∀ (p q r : Prop),\n  (p → q) →\n  (q → p) →\n  (q → r) →\n  r"
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "cancellation-erased-companion",
+    "domain": "arithmetic",
+    "family": "joint-cancellation-erased",
+    "statement": "∀ n : Nat, erasedA n = n + n + 4"
+  },
+  {
+    "id": "cancellation-surviving-companion",
+    "domain": "arithmetic",
+    "family": "joint-cancellation-surviving",
+    "statement": "∀ n : Nat, partialA n = 5 + n + (n + n)"
+  },
+  {
+    "id": "cancellation-resume-broad",
+    "domain": "arithmetic",
+    "family": "joint-cancellation-resume",
+    "statement": "∀ n : Nat, restoreA n = n + n + 4"
+  },
+  {
+    "id": "cancellation-crossing-boundary",
+    "domain": "arithmetic",
+    "family": "joint-cancellation-crossing",
+    "statement": "∀ n : Nat, crossingA n = 2 + n + (n + n)"
+  }
+]

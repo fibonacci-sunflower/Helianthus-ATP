@@ -1,0 +1,126 @@
+[
+  {
+    "id": "induction-count",
+    "domain": "recursive-data",
+    "family": "list-accumulator-count",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat) (acc : Nat), countFrom xs acc = acc + xs.length",
+    "simp": [
+      "countFrom",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "induction-tagged",
+    "domain": "recursive-data",
+    "family": "list-accumulator-tag",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat) (acc tag : Nat), countTagged xs acc tag = acc + xs.length + tag",
+    "simp": [
+      "countTagged",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "induction-tagged-context",
+    "domain": "recursive-data",
+    "family": "list-accumulator-tag",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat) (acc tag u v w z : Nat), countTagged xs acc tag + u + v + w + z = acc + xs.length + tag + u + v + w + z",
+    "simp": [
+      "countTagged",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "induction-reverse",
+    "domain": "recursive-data",
+    "family": "list-accumulator-reversal",
+    "focus": "xs",
+    "statement": "∀ (xs acc : List Nat), reverseOnto xs acc = xs.reverse ++ acc",
+    "simp": [
+      "reverseOnto",
+      "List.reverse_cons",
+      "List.append_assoc"
+    ]
+  },
+  {
+    "id": "induction-copy-tagged",
+    "domain": "recursive-data",
+    "family": "list-unchanged-parameter",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat) (tag : Nat), copyTagged xs tag = xs ++ [tag]",
+    "simp": [
+      "copyTagged"
+    ]
+  },
+  {
+    "id": "induction-bump-both",
+    "domain": "arithmetic",
+    "family": "nat-double-accumulator",
+    "focus": "n",
+    "statement": "∀ (n a b : Nat), bumpBoth n a b = (a + n) + (b + n)",
+    "simp": [
+      "bumpBoth",
+      "Nat.succ_eq_add_one",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "induction-wrapped-count",
+    "domain": "recursive-data",
+    "family": "list-accumulator-count",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat) (acc : Nat), wrappedCount xs acc = acc + xs.length",
+    "simp": [
+      "wrappedCount",
+      "countFrom",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "induction-doubled-input",
+    "domain": "recursive-data",
+    "family": "list-specialized-accumulator",
+    "focus": "xs",
+    "statement": "∀ (xs : List Nat) (acc : Nat), countFrom xs (acc + acc) = acc + acc + xs.length",
+    "simp": [
+      "countFrom",
+      "Nat.add_assoc",
+      "Nat.add_comm",
+      "Nat.add_left_comm"
+    ]
+  },
+  {
+    "id": "induction-doubled-list",
+    "domain": "recursive-data",
+    "family": "list-specialized-accumulator",
+    "focus": "xs",
+    "statement": "∀ (xs acc : List Nat), reverseOnto xs (acc ++ acc) = xs.reverse ++ (acc ++ acc)",
+    "simp": [
+      "reverseOnto",
+      "List.reverse_cons",
+      "List.append_assoc"
+    ]
+  },
+  {
+    "id": "induction-abstraction-too-strong",
+    "domain": "arithmetic",
+    "family": "nat-accumulator-fixed-point",
+    "focus": "n",
+    "statement": "∀ (n a : Nat), capWalk n (a - a) = 0",
+    "simp": [
+      "capWalk"
+    ]
+  }
+]

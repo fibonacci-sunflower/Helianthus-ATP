@@ -1,0 +1,58 @@
+[
+  {
+    "id": "algebra-commutative",
+    "family": "algebra-commutativity",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y : A), op x y = op y x",
+    "expected": "false",
+    "oracle": "commutative"
+  },
+  {
+    "id": "algebra-associative",
+    "family": "algebra-associativity",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y z : A), op (op x y) z = op x (op y z)",
+    "expected": "false",
+    "oracle": "associative"
+  },
+  {
+    "id": "algebra-left-distributive",
+    "family": "algebra-self-distributivity",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y z : A), op x (op y z) = op (op x y) (op x z)",
+    "expected": "false",
+    "oracle": "left_distributive"
+  },
+  {
+    "id": "algebra-medial",
+    "family": "algebra-medial",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (a b c d : A), op (op a b) (op c d) = op (op a c) (op b d)",
+    "expected": "false",
+    "oracle": "medial"
+  },
+  {
+    "id": "algebra-right-iterate-three",
+    "family": "algebra-right-iteration",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y : A), op (op (op y x) x) x = op y x",
+    "expected": "false",
+    "oracle": "right_iterate_three"
+  },
+  {
+    "id": "algebra-right-iterate-eight",
+    "family": "algebra-right-iteration",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y : A), op (op (op (op (op (op (op (op y x) x) x) x) x) x) x) x = op (op y x) x",
+    "expected": "false",
+    "oracle": "right_iterate_eight"
+  },
+  {
+    "id": "algebra-reflexive",
+    "family": "algebra-reflexive",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y : A), op x y = op x y",
+    "expected": "true",
+    "oracle": "reflexive"
+  }
+]

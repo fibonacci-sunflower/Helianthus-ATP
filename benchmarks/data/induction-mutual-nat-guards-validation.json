@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mutual-nat-zero-equations-four",
+    "domain": "mutual-nat-period-four",
+    "family": "well-founded-base-equations",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatGuardCases.zeroRoot n = n % 4",
+    "function": "zeroRoot",
+    "simp": ["zeroRoot", "zeroPeer"]
+  },
+  {
+    "id": "mutual-nat-dead-guard-four",
+    "domain": "mutual-nat-period-four",
+    "family": "well-founded-dead-guard",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatGuardCases.deadRoot n = n % 4",
+    "function": "deadRoot",
+    "simp": ["deadRoot", "deadPeer"]
+  },
+  {
+    "id": "mutual-nat-live-guard-four",
+    "domain": "mutual-nat-period-four",
+    "family": "well-founded-live-guard",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatGuardCases.liveRoot n = n % 4",
+    "function": "liveRoot",
+    "simp": ["liveRoot", "livePeer"]
+  }
+]

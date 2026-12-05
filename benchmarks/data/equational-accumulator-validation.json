@@ -1,0 +1,22 @@
+[
+  {
+    "id": "eq-hsom-concat-left-fold",
+    "family": "hsom-list-concat-foldl",
+    "domain": "list-equations",
+    "statement": "∀ {α : Type} (xss : List (List α)), ATPResearch.EquationalAccumulatorCases.concatAcc xss [] = xss.flatten",
+    "binders": ["A", "xss"],
+    "focus": "xss",
+    "equations": ["concatAcc.eq_1", "concatAcc.eq_2", "List.flatten_nil", "List.flatten_cons", "List.append_assoc", "List.append_nil", "List.nil_append"],
+    "source": "Paul Hudak, The Haskell School of Music (2008), section 3.4.2 (equivalence reconstructed from slowConcat and concat)"
+  },
+  {
+    "id": "eq-hsom-concat-false-control",
+    "family": "hsom-list-concat-foldl",
+    "domain": "list-equations",
+    "statement": "∀ {α : Type} (xss : List (List α)), ATPResearch.EquationalAccumulatorCases.concatAcc xss [] = []",
+    "binders": ["A", "xss"],
+    "focus": "xss",
+    "equations": ["concatAcc.eq_1", "concatAcc.eq_2", "List.flatten_nil", "List.flatten_cons", "List.append_assoc", "List.append_nil", "List.nil_append"],
+    "source": "Constructed false control, with xss = [[0]] as a counterexample"
+  }
+]

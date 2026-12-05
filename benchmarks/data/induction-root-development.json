@@ -1,0 +1,20 @@
+[
+  {
+    "id": "root-affine-self-call",
+    "domain": "arithmetic",
+    "family": "joint-root-affine-self-call",
+    "statement": "∀ n : Nat, carryA n = 3 + (n + n) + 2 * n"
+  },
+  {
+    "id": "root-conditional-self-call",
+    "domain": "arithmetic",
+    "family": "joint-root-conditional-self-call",
+    "statement": "∀ n : Nat, branchA n = 5 * n + 6"
+  },
+  {
+    "id": "root-ordinary-after-joint",
+    "domain": "arithmetic",
+    "family": "joint-root-ordinary-after-joint",
+    "statement": "∀ n : Nat, fallbackA n = 7 * n + 2"
+  }
+]

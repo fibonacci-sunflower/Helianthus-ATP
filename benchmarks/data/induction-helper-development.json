@@ -1,0 +1,26 @@
+[
+  {
+    "id": "helper-affine-stride",
+    "domain": "arithmetic",
+    "family": "joint-helper-affine-stride",
+    "statement": "∀ n : Nat, strideA n = 4 * n + 2"
+  },
+  {
+    "id": "helper-nested-definitions",
+    "domain": "arithmetic",
+    "family": "joint-helper-nested",
+    "statement": "∀ n : Nat, chainA n = 6 * n + 8"
+  },
+  {
+    "id": "helper-two-occurrences",
+    "domain": "arithmetic",
+    "family": "joint-helper-two-occurrences",
+    "statement": "∀ n : Nat, repeatA n = 4 * n + 4"
+  },
+  {
+    "id": "helper-unary-conditional",
+    "domain": "arithmetic",
+    "family": "joint-helper-conditional",
+    "statement": "∀ n : Nat, conditionalA n = 5 * n + 3"
+  }
+]

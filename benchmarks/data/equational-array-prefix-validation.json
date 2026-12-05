@@ -1,0 +1,38 @@
+[
+  {
+    "id": "eq-array-original-copy",
+    "family": "array-copy",
+    "domain": "list-equations",
+    "statement": "∀ (elem : Type) (xs : List elem), ATPResearch.EquationalArrayPrefixCases.copied xs = xs",
+    "binders": ["elem", "xs"],
+    "focus": "xs",
+    "equations": ["copied.eq_1", "copyAux.eq_1", "copyAux.eq_2"],
+    "source": "Constructed polymorphic traversal with the buffer before the suffix and an original-list return",
+    "expected": "true",
+    "oracle": "copy_eq"
+  },
+  {
+    "id": "eq-array-view-prefix-reversed",
+    "family": "array-view-prefix",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, xs.takeWhile ATPResearch.EquationalArrayPrefixCases.small = ATPResearch.EquationalArrayPrefixCases.takeSmall xs",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["takeSmall.eq_1", "takeSmallAux.eq_1", "takeSmallAux.eq_2", "List.takeWhile_nil", "List.takeWhile_cons"],
+    "source": "Constructed guarded traversal with a buffer-view return and reversed goal orientation",
+    "expected": "true",
+    "oracle": "prefix_eq"
+  },
+  {
+    "id": "eq-array-view-filter-false",
+    "family": "array-view-prefix",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalArrayPrefixCases.takeSmall xs = xs.filter ATPResearch.EquationalArrayPrefixCases.small",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["takeSmall.eq_1", "takeSmallAux.eq_1", "takeSmallAux.eq_2", "List.filter_nil", "List.filter_cons"],
+    "source": "Constructed false alternative confusing an early-stop prefix with a filter",
+    "expected": "false",
+    "oracle": "prefix_ne_filter"
+  }
+]

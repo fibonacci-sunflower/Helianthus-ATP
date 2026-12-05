@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mutual-nat-product-remainder",
+    "family": "nonlinear-growth-remainder",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatProductCases.grow n % 7 = ([0, 1, 1, 2, 3] : List Nat).getD (n % 5) 0",
+    "function": "grow",
+    "simp": ["grow", "previous"]
+  },
+  {
+    "id": "mutual-nat-lagged-product-remainder",
+    "family": "nonlinear-double-successor-remainder",
+    "domain": "mutual-nat-period-four",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatProductCases.lagLeft n % 3 = ([0, 1, 1, 2] : List Nat).getD (n % 4) 0",
+    "function": "lagLeft",
+    "simp": ["lagLeft", "lagRight"]
+  },
+  {
+    "id": "mutual-nat-product-late-jump",
+    "family": "nonlinear-growth-late-divergence",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatProductCases.lateGrow n % 7 = ([0, 1, 1, 2, 3] : List Nat).getD (n % 5) 0",
+    "function": "lateGrow",
+    "simp": ["lateGrow", "latePrevious"]
+  }
+]

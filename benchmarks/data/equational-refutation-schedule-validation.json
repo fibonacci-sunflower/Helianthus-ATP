@@ -1,0 +1,12 @@
+[
+  {
+    "id": "eq-refute-schedule-late-singleton",
+    "family": "nat-sum-filter-two",
+    "domain": "list-equations",
+    "statement": "∀ xs : List Nat, ATPResearch.EquationalNatAccumulatorCases.sumAcc xs 0 = ATPResearch.EquationalRefutationScheduleCases.sumWithoutTwos xs",
+    "binders": ["xs"],
+    "focus": "xs",
+    "equations": ["ATPResearch.EquationalNatAccumulatorCases.sumAcc.eq_1", "ATPResearch.EquationalNatAccumulatorCases.sumAcc.eq_2", "sumWithoutTwos.eq_1", "sumWithoutTwos.eq_2", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed late shallow witness [2], after [], [0], and [1]"
+  }
+]

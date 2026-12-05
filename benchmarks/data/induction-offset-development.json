@@ -1,0 +1,32 @@
+[
+  {
+    "id": "offset-lower-companion",
+    "domain": "arithmetic",
+    "family": "joint-offset-lower-companion",
+    "statement": "∀ n : Nat, raiseLevel n = n + n + 4"
+  },
+  {
+    "id": "offset-higher-companion",
+    "domain": "arithmetic",
+    "family": "joint-offset-higher-companion",
+    "statement": "∀ n : Nat, small n = n + 2"
+  },
+  {
+    "id": "offset-mixed-triple",
+    "domain": "arithmetic",
+    "family": "joint-offset-mixed-triple",
+    "statement": "∀ n : Nat, middle n = n + n + 4"
+  },
+  {
+    "id": "offset-different-growth",
+    "domain": "arithmetic",
+    "family": "joint-offset-different-growth",
+    "statement": "∀ n : Nat, constantLane n = 0"
+  },
+  {
+    "id": "offset-inconsistent-base",
+    "domain": "arithmetic",
+    "family": "joint-offset-inconsistent-base",
+    "statement": "∀ n : Nat, raiseLevel n = n + n + 5"
+  }
+]

@@ -1,0 +1,143 @@
+[
+  {
+    "id": "external-nat-mit-three-start",
+    "family": "external-nat-mit-unary",
+    "domain": "external-modular-automaton",
+    "source": "https://math.mit.edu/~sipser/18404/rec01-Leo.pdf#page=4",
+    "representation": "state-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
+    "function": "mitThree0",
+    "simp": [
+      "mitThree0",
+      "mitThree1",
+      "mitThree2"
+    ]
+  },
+  {
+    "id": "external-nat-mit-three-state-one",
+    "family": "external-nat-mit-unary",
+    "domain": "external-modular-automaton",
+    "source": "https://math.mit.edu/~sipser/18404/rec01-Leo.pdf#page=4",
+    "representation": "state-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
+    "function": "mitThree1",
+    "simp": [
+      "mitThree0",
+      "mitThree1",
+      "mitThree2"
+    ]
+  },
+  {
+    "id": "external-nat-mit-five-start",
+    "family": "external-nat-mit-unary",
+    "domain": "external-component-width",
+    "source": "https://math.mit.edu/~sipser/18404/rec01-Leo.pdf#page=4",
+    "representation": "state-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.mitFive0 n = (if n % 5 = 0 then 1 else 0)",
+    "function": "mitFive0",
+    "simp": [
+      "mitFive0",
+      "mitFive1",
+      "mitFive2",
+      "mitFive3",
+      "mitFive4"
+    ]
+  },
+  {
+    "id": "external-nat-wehar-cycle",
+    "family": "external-nat-wehar-unary",
+    "domain": "external-modular-automaton",
+    "source": "https://www.michaelwehar.com/documents/mcafl2019.pdf#page=14",
+    "representation": "state-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.wehar2 n = (if n % 4 = 1 ∨ n % 4 = 2 then 1 else 0)",
+    "function": "wehar2",
+    "simp": [
+      "wehar2",
+      "wehar3",
+      "wehar4",
+      "wehar5"
+    ]
+  },
+  {
+    "id": "external-nat-wehar-start",
+    "family": "external-nat-wehar-unary",
+    "domain": "external-transient-automaton",
+    "source": "https://www.michaelwehar.com/documents/mcafl2019.pdf#page=14",
+    "representation": "state-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.wehar0 n = (if n = 1 ∨ n % 4 = 3 ∨ (0 < n ∧ n % 4 = 0) then 1 else 0)",
+    "function": "wehar0",
+    "simp": [
+      "wehar0",
+      "wehar1",
+      "wehar2",
+      "wehar3",
+      "wehar4",
+      "wehar5"
+    ]
+  },
+  {
+    "id": "external-nat-fib-original",
+    "family": "external-nat-mutual-fibonacci",
+    "domain": "external-lagged",
+    "source": "https://www1.cs.columbia.edu/~sedwards/papers/deshpande2012statically.pdf#page=3",
+    "representation": "direct-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.fibLeft n % 2 = (if n % 3 = 2 then 0 else 1)",
+    "function": "fibLeft",
+    "simp": [
+      "fibLeft",
+      "fibRight"
+    ]
+  },
+  {
+    "id": "external-nat-fib-mod-two-base",
+    "family": "external-nat-mutual-fibonacci",
+    "domain": "external-lagged",
+    "source": "https://www1.cs.columbia.edu/~sedwards/papers/deshpande2012statically.pdf#page=3",
+    "representation": "residue-two-base",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.fibTwoBaseLeft n = (if n % 3 = 2 then 0 else 1)",
+    "function": "fibTwoBaseLeft",
+    "simp": [
+      "fibTwoBaseLeft",
+      "fibTwoBaseRight"
+    ]
+  },
+  {
+    "id": "external-nat-fib-mod-two-guard",
+    "family": "external-nat-mutual-fibonacci",
+    "domain": "external-lagged",
+    "source": "https://www1.cs.columbia.edu/~sedwards/papers/deshpande2012statically.pdf#page=3",
+    "representation": "residue-guarded",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.fibModTwoLeft n = (if n % 3 = 2 then 0 else 1)",
+    "function": "fibModTwoLeft",
+    "simp": [
+      "fibModTwoLeft",
+      "fibModTwoRight"
+    ]
+  },
+  {
+    "id": "external-nat-fib-mod-three-guard",
+    "family": "external-nat-mutual-fibonacci",
+    "domain": "external-lagged",
+    "source": "https://www1.cs.columbia.edu/~sedwards/papers/deshpande2012statically.pdf#page=3",
+    "representation": "residue-guarded",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.fibModThreeLeft n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0",
+    "function": "fibModThreeLeft",
+    "simp": [
+      "fibModThreeLeft",
+      "fibModThreeRight",
+      "List.getD"
+    ]
+  },
+  {
+    "id": "external-nat-sf-even-successor",
+    "family": "external-nat-sf-even",
+    "domain": "external-boolean-recursion",
+    "source": "https://softwarefoundations.cis.upenn.edu/lf-current/Induction.html",
+    "representation": "direct-port",
+    "statement": "∀ n : Nat, ATPResearch.ExternalNatCases.sfEven (n + 1) = !ATPResearch.ExternalNatCases.sfEven n",
+    "function": "sfEven",
+    "simp": [
+      "sfEven"
+    ]
+  }
+]

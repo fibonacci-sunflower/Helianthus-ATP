@@ -1,0 +1,66 @@
+[
+  {
+    "id": "int-dvd-affine-cancellation",
+    "family": "int-dvd-affine-coefficients",
+    "domain": "integer-divisibility",
+    "statement": "∀ x : Int, (6 : Int) ∣ 14 * x + 4 * x - 12",
+    "expected": "true",
+    "oracle": "affine_cancellation"
+  },
+  {
+    "id": "int-dvd-commuted-products",
+    "family": "int-dvd-commuted-factors",
+    "domain": "integer-divisibility",
+    "statement": "∀ x y z : Int, (7 : Int) ∣ x * y + 6 * y * x + 14 * z * z",
+    "expected": "true",
+    "oracle": "commuted_products"
+  },
+  {
+    "id": "int-dvd-square-difference",
+    "family": "int-dvd-power-expansion",
+    "domain": "integer-divisibility",
+    "statement": "∀ x y : Int, (3 : Int) ∣ (x + y)^2 - (x - y)^2 + 2 * x * y",
+    "expected": "true",
+    "oracle": "square_difference"
+  },
+  {
+    "id": "int-dvd-negative-divisor",
+    "family": "int-dvd-power-expansion",
+    "domain": "integer-divisibility",
+    "statement": "∀ x y : Int, (-5 : Int) ∣ (x - y)^2 - (x^2 + y^2) - 3 * x * y",
+    "expected": "true",
+    "oracle": "negative_divisor"
+  },
+  {
+    "id": "int-dvd-zero-polynomial",
+    "family": "int-dvd-commuted-factors",
+    "domain": "integer-divisibility",
+    "statement": "∀ x y : Int, (11 : Int) ∣ x * y - y * x",
+    "expected": "true",
+    "oracle": "zero_polynomial"
+  },
+  {
+    "id": "int-dvd-false-linear",
+    "family": "int-dvd-affine-coefficients",
+    "domain": "integer-divisibility",
+    "statement": "∀ x : Int, (6 : Int) ∣ 8 * x + 12",
+    "expected": "false",
+    "oracle": "false_linear"
+  },
+  {
+    "id": "int-dvd-consecutive-product",
+    "family": "int-dvd-integer-valued-quotient",
+    "domain": "integer-divisibility",
+    "statement": "∀ x : Int, (2 : Int) ∣ x * (x - 1)",
+    "expected": "true",
+    "oracle": "consecutive_product"
+  },
+  {
+    "id": "int-dvd-local-premise",
+    "family": "int-dvd-assumed-multiple",
+    "domain": "integer-divisibility",
+    "statement": "∀ x : Int, (6 : Int) ∣ x → (6 : Int) ∣ x * x",
+    "expected": "true",
+    "oracle": "local_premise"
+  }
+]

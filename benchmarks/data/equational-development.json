@@ -1,0 +1,92 @@
+[
+  {
+    "id": "equational-join",
+    "domain": "list-equations",
+    "family": "development-equational-join",
+    "statement": "∀ (left right join : List Nat → List Nat), (∀ ys, join ys = left ys) → (∀ ys, join ys = right ys) → ∀ xs, left xs = right xs",
+    "focus": "xs",
+    "equations": [],
+    "binders": [
+      "left",
+      "right",
+      "join",
+      "left_eq",
+      "right_eq",
+      "xs"
+    ]
+  },
+  {
+    "id": "equational-mirror-tips",
+    "domain": "tree-equations",
+    "family": "transfer-tree-mirror-measure",
+    "statement": "∀ (tree : ATPResearch.InductionTransferCases.Tree), ATPResearch.InductionTransferCases.tips (ATPResearch.InductionTransferCases.mirror tree) = ATPResearch.InductionTransferCases.tips tree",
+    "focus": "tree",
+    "equations": [
+      "ATPResearch.InductionTransferCases.mirror.eq_1",
+      "ATPResearch.InductionTransferCases.mirror.eq_2",
+      "ATPResearch.InductionTransferCases.tips.eq_1",
+      "ATPResearch.InductionTransferCases.tips.eq_2",
+      "Nat.add_comm"
+    ],
+    "binders": [
+      "tree"
+    ]
+  },
+  {
+    "id": "equational-list-false",
+    "domain": "list-equations",
+    "family": "development-equational-false",
+    "statement": "∀ (xs : List Nat), [] = xs",
+    "focus": "xs",
+    "equations": [],
+    "binders": [
+      "xs"
+    ]
+  },
+  {
+    "id": "eq-tip-reverse-acc",
+    "domain": "list-equations",
+    "family": "list-accumulator-reversal",
+    "statement": "∀ {α : Type} (xs ys : List α), ATPResearch.EquationalCases.reverseAcc xs ys = xs.reverse ++ ys",
+    "focus": "xs",
+    "generalizing": [
+      "ys"
+    ],
+    "equations": [
+      "reverseAcc.eq_1",
+      "reverseAcc.eq_2",
+      "List.reverse_nil",
+      "List.reverse_cons",
+      "List.nil_append",
+      "List.cons_append",
+      "List.append_assoc"
+    ],
+    "source": "prod/prop_12.smt2",
+    "binders": [
+      "A",
+      "xs",
+      "ys"
+    ]
+  },
+  {
+    "id": "eq-tip-reverse-empty-acc",
+    "domain": "list-equations",
+    "family": "list-accumulator-reversal",
+    "statement": "∀ {α : Type} (xs : List α), xs.reverse = ATPResearch.EquationalCases.reverseAcc xs []",
+    "focus": "xs",
+    "equations": [
+      "reverseAcc.eq_1",
+      "reverseAcc.eq_2",
+      "List.reverse_nil",
+      "List.reverse_cons",
+      "List.nil_append",
+      "List.cons_append",
+      "List.append_assoc"
+    ],
+    "source": "prod/prop_27.smt2",
+    "binders": [
+      "A",
+      "xs"
+    ]
+  }
+]

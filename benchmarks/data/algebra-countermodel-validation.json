@@ -1,0 +1,52 @@
+[
+  {
+    "id": "algebra-transfer-idempotence",
+    "family": "algebra-transfer-idempotence",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x : A), x = op x x",
+    "source": "Equational Theories Project, equation 3",
+    "minimum_size": 2,
+    "expected": "false",
+    "oracle": "idempotence"
+  },
+  {
+    "id": "algebra-transfer-putnam-2001",
+    "family": "algebra-transfer-involution",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y : A), x = op y (op x y)",
+    "source": "Equational Theories Project, equation 14",
+    "minimum_size": 2,
+    "expected": "false",
+    "oracle": "involution"
+  },
+  {
+    "id": "algebra-transfer-bypass",
+    "family": "algebra-transfer-bypass",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y z w : A), op x y = op (op x z) (op w y)",
+    "source": "Equational Theories Project, equation 3744",
+    "minimum_size": 2,
+    "expected": "false",
+    "oracle": "bypass"
+  },
+  {
+    "id": "algebra-transfer-sheffer",
+    "family": "algebra-transfer-sheffer",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y z : A), x = op (op (op y z) x) (op (op y (op y x)) y)",
+    "source": "Equational Theories Project, equation 329857",
+    "minimum_size": 2,
+    "expected": "false",
+    "oracle": "sheffer"
+  },
+  {
+    "id": "algebra-transfer-interchange",
+    "family": "algebra-transfer-sandwiched-interchange",
+    "domain": "universal-algebra",
+    "statement": "∀ (A : Type) (op : A → A → A) (x y : A), op x (op (op x y) x) = op x (op (op y x) x)",
+    "source": "Constructed minimum-size control, independent of the development iteration equations",
+    "minimum_size": 3,
+    "expected": "false",
+    "oracle": "interchange"
+  }
+]

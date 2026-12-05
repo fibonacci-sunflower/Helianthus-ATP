@@ -1,0 +1,131 @@
+[
+  {
+    "id": "finite-set-chain",
+    "family": "finite-set-premise-noise",
+    "domain": "finite-set",
+    "binders": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "ab",
+      "bc",
+      "cd"
+    ],
+    "statement": "∀ (a b c d : List Nat), a ⊆ b → b ⊆ c → c ⊆ d → a ⊆ d",
+    "expected": "true"
+  },
+  {
+    "id": "finite-set-chain-noise",
+    "family": "finite-set-premise-noise",
+    "domain": "finite-set",
+    "binders": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "z0",
+      "z1",
+      "z2",
+      "z3",
+      "z4",
+      "z5",
+      "z6",
+      "z7",
+      "z8",
+      "z9",
+      "z10",
+      "z11",
+      "z12",
+      "z13",
+      "z14",
+      "z15",
+      "z16",
+      "hz0",
+      "hz1",
+      "hz2",
+      "hz3",
+      "hz4",
+      "hz5",
+      "hz6",
+      "hz7",
+      "hz8",
+      "hz9",
+      "hz10",
+      "hz11",
+      "hz12",
+      "hz13",
+      "hz14",
+      "hz15",
+      "ab",
+      "bc",
+      "cd"
+    ],
+    "statement": "∀ (a b c d : List Nat) (z0 z1 z2 z3 z4 z5 z6 z7 z8 z9 z10 z11 z12 z13 z14 z15 z16 : List Nat), z0 ⊆ z1 → z1 ⊆ z2 → z2 ⊆ z3 → z3 ⊆ z4 → z4 ⊆ z5 → z5 ⊆ z6 → z6 ⊆ z7 → z7 ⊆ z8 → z8 ⊆ z9 → z9 ⊆ z10 → z10 ⊆ z11 → z11 ⊆ z12 → z12 ⊆ z13 → z13 ⊆ z14 → z14 ⊆ z15 → z15 ⊆ z16 → a ⊆ b → b ⊆ c → c ⊆ d → a ⊆ d",
+    "expected": "true"
+  },
+  {
+    "id": "finite-set-intermediate-union",
+    "family": "finite-set-union-join",
+    "domain": "finite-set",
+    "binders": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "ha",
+      "hb",
+      "hc"
+    ],
+    "statement": "∀ (a b c d : List Nat), a ⊆ b ++ c → b ⊆ d → c ⊆ d → a ⊆ d",
+    "expected": "true"
+  },
+  {
+    "id": "finite-set-extensional-union",
+    "family": "finite-set-extensional",
+    "domain": "finite-set",
+    "binders": [
+      "a",
+      "b"
+    ],
+    "statement": "∀ (a b : List Nat), ∀ x : Nat, x ∈ a ++ (b ++ a) ↔ x ∈ b ++ a",
+    "expected": "true"
+  },
+  {
+    "id": "finite-set-cyclic",
+    "family": "finite-set-cyclic",
+    "domain": "finite-set",
+    "binders": [
+      "a",
+      "b",
+      "c",
+      "ab",
+      "ba",
+      "bc"
+    ],
+    "statement": "∀ (a b c : List Nat), a ⊆ b → b ⊆ a → b ⊆ c → a ⊆ c",
+    "expected": "true"
+  },
+  {
+    "id": "finite-set-reverse-false",
+    "family": "finite-set-false-reverse",
+    "domain": "finite-set",
+    "binders": [
+      "a",
+      "b",
+      "h"
+    ],
+    "statement": "∀ (a b : List Nat), a ⊆ b → b ⊆ a",
+    "expected": "false"
+  },
+  {
+    "id": "finite-set-filter",
+    "family": "finite-set-filter",
+    "domain": "finite-set",
+    "binders": [
+      "a"
+    ],
+    "statement": "∀ (a : List Nat), a.filter (· == 0) ⊆ a",
+    "expected": "true"
+  }
+]

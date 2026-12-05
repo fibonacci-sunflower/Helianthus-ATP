@@ -1,0 +1,151 @@
+[
+  {
+    "id": "mcp-15",
+    "domain": "recursive-list",
+    "family": "mcp-insert",
+    "statement": "∀ (x: Nat) (xs: List Nat), (List.length (ATPResearch.MiniCodePropsCases.ins x xs)) = (List.length xs).succ",
+    "function": "ins",
+    "simp": [
+      "ins"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:75"
+  },
+  {
+    "id": "mcp-16",
+    "domain": "recursive-list",
+    "family": "mcp-list-endpoints",
+    "statement": "∀ (x: Nat) (xs: List Nat), xs = [] → ATPResearch.MiniCodePropsCases.last (x::xs) = x",
+    "function": "last",
+    "simp": [
+      "last"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:79"
+  },
+  {
+    "id": "mcp-20",
+    "domain": "recursive-list",
+    "family": "mcp-insertion-sort",
+    "statement": "∀ (xs: List Nat), (List.length (ATPResearch.MiniCodePropsCases.sort xs) = List.length xs)",
+    "function": "sort",
+    "simp": [
+      "sort",
+      "insort"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:96"
+  },
+  {
+    "id": "mcp-29",
+    "domain": "recursive-list",
+    "family": "mcp-insert-unique",
+    "statement": "∀ (x: Nat) (xs: List Nat), x ∈ ATPResearch.MiniCodePropsCases.ins1 x xs",
+    "function": "ins1",
+    "simp": [
+      "ins1"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:132"
+  },
+  {
+    "id": "mcp-30",
+    "domain": "recursive-list",
+    "family": "mcp-insert",
+    "statement": "∀ (x: Nat) (xs: List Nat), x ∈ ATPResearch.MiniCodePropsCases.ins x xs",
+    "function": "ins",
+    "simp": [
+      "ins"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:136"
+  },
+  {
+    "id": "mcp-35",
+    "domain": "recursive-list",
+    "family": "mcp-while-prefix",
+    "statement": "∀ {α : Type} (xs: List α), ATPResearch.MiniCodePropsCases.dropWhile (fun _ => False) xs = xs",
+    "function": "dropWhile",
+    "simp": [
+      "dropWhile"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:156"
+  },
+  {
+    "id": "mcp-37",
+    "domain": "recursive-list",
+    "family": "mcp-delete",
+    "statement": "∀ (x: Nat) (xs: List Nat), not (x ∈ ATPResearch.MiniCodePropsCases.delete x xs)",
+    "function": "delete",
+    "simp": [
+      "delete"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:164"
+  },
+  {
+    "id": "mcp-43",
+    "domain": "recursive-list",
+    "family": "mcp-while-prefix",
+    "statement": "∀ (p: Nat → Bool) (xs: List Nat), (ATPResearch.MiniCodePropsCases.takeWhile p xs ++ ATPResearch.MiniCodePropsCases.dropWhile p xs = xs)",
+    "function": "takeWhile",
+    "simp": [
+      "takeWhile",
+      "dropWhile"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:188"
+  },
+  {
+    "id": "mcp-44",
+    "domain": "recursive-list",
+    "family": "mcp-zip",
+    "statement": "∀ {α β : Type} (x: α) (xs: List α) (ys: List β), ATPResearch.MiniCodePropsCases.zip' (x::xs) ys = ATPResearch.MiniCodePropsCases.zipConcat x xs ys",
+    "function": "zip'",
+    "simp": [
+      "zip'",
+      "zipConcat"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:192"
+  },
+  {
+    "id": "mcp-48",
+    "domain": "recursive-list",
+    "family": "mcp-list-endpoints",
+    "statement": "∀ (xs: List Nat), not (ATPResearch.MiniCodePropsCases.null xs) → ATPResearch.MiniCodePropsCases.butlast xs ++ [ATPResearch.MiniCodePropsCases.last xs] = xs",
+    "function": "butlast",
+    "simp": [
+      "null",
+      "butlast",
+      "last"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:208"
+  },
+  {
+    "id": "mcp-53",
+    "domain": "recursive-list",
+    "family": "mcp-insertion-sort",
+    "statement": "∀ (n: Nat) xs, (List.count n xs = List.count n (ATPResearch.MiniCodePropsCases.sort xs))",
+    "function": "sort",
+    "simp": [
+      "sort",
+      "insort"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:229"
+  },
+  {
+    "id": "mcp-58",
+    "domain": "recursive-list",
+    "family": "mcp-zip",
+    "statement": "∀ {α β : Type} (n: Nat) (xs: List α) (ys: List β), (List.drop n (ATPResearch.MiniCodePropsCases.zip' xs ys) = ATPResearch.MiniCodePropsCases.zip' (List.drop n xs) (List.drop n ys))",
+    "function": "zip'",
+    "simp": [
+      "zip'"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:249"
+  },
+  {
+    "id": "mcp-68",
+    "domain": "recursive-list",
+    "family": "mcp-delete",
+    "statement": "∀ (n: Nat) (xs: List Nat), List.length (ATPResearch.MiniCodePropsCases.delete n xs) <= List.length xs",
+    "function": "delete",
+    "simp": [
+      "delete"
+    ],
+    "source": "LeanSrc/LeanSrc/Properties.lean:289"
+  }
+]

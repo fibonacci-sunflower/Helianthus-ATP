@@ -1,0 +1,42 @@
+[
+  {
+    "id": "eq-tree-nat-weight",
+    "family": "nat-tree-weight-fold",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalTreeAccumulatorCases.Tree, ATPResearch.EquationalTreeAccumulatorCases.weightAcc t 0 = ATPResearch.EquationalTreeAccumulatorCases.weight t",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["weightAcc.eq_1", "weightAcc.eq_2", "weight.eq_1", "weight.eq_2", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed comparison of direct and accumulating weighted tree sum"
+  },
+  {
+    "id": "eq-tree-nat-product",
+    "family": "nat-tree-product-fold",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalTreeAccumulatorCases.Tree, ATPResearch.EquationalTreeAccumulatorCases.productAcc t 1 = ATPResearch.EquationalTreeAccumulatorCases.product t",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["productAcc.eq_1", "productAcc.eq_2", "product.eq_1", "product.eq_2", "Nat.mul_assoc", "Nat.mul_one", "Nat.one_mul"],
+    "source": "Constructed comparison of direct and accumulating tree product"
+  },
+  {
+    "id": "eq-tree-nat-weight-bridge",
+    "family": "nat-tree-weight-fold",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalTreeAccumulatorCases.Tree, ATPResearch.EquationalTreeAccumulatorCases.weightAcc t 0 = ATPResearch.EquationalTreeAccumulatorCases.bridgedWeight t",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["weightAcc.eq_1", "weightAcc.eq_2", "bridgedWeight.eq_1", "bridgedWeight.eq_2", "witness_emptyWeight", "witness_zero", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed base-case rewrite join for the weighted tree family"
+  },
+  {
+    "id": "eq-tree-nat-weight-false",
+    "family": "nat-tree-weight-fold",
+    "domain": "tree-equations",
+    "statement": "∀ t : ATPResearch.EquationalTreeAccumulatorCases.Tree, ATPResearch.EquationalTreeAccumulatorCases.weightAcc t 0 = ATPResearch.EquationalTreeAccumulatorCases.count t",
+    "binders": ["t"],
+    "focus": "t",
+    "equations": ["weightAcc.eq_1", "weightAcc.eq_2", "count.eq_1", "count.eq_2", "Nat.add_assoc", "Nat.add_zero", "Nat.zero_add"],
+    "source": "Constructed false control with a single node of weight two"
+  }
+]

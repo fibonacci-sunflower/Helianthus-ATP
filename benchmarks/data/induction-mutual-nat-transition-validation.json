@@ -1,0 +1,18 @@
+[
+  {
+    "id": "mutual-nat-turn-eight",
+    "domain": "mutual-nat-period-eight",
+    "family": "three-state-period-eight-offsets",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatTransitionCases.turn n = n % 8",
+    "function": "turn",
+    "simp": ["turn", "middle", "far"]
+  },
+  {
+    "id": "mutual-nat-far-eight",
+    "domain": "mutual-nat-period-eight",
+    "family": "three-state-period-eight-offsets",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatTransitionCases.far n = (n % 8 + 5) % 8",
+    "function": "far",
+    "simp": ["turn", "middle", "far"]
+  }
+]

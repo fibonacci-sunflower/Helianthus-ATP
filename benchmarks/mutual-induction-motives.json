@@ -1,0 +1,151 @@
+{
+  "external-nat-mit-three-start": {
+    "rule": "mitThree0",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitThree2 n = (if n % 3 = 1 then 1 else 0)"
+    ]
+  },
+  "external-nat-mit-three-state-one": {
+    "rule": "mitThree0",
+    "index": 2,
+    "motives": [
+      "ATPResearch.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitThree2 n = (if n % 3 = 1 then 1 else 0)"
+    ]
+  },
+  "external-nat-mit-five-start": {
+    "rule": "mitFive0",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.mitFive0 n = (if n % 5 = 0 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitFive1 n = (if n % 5 = 4 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitFive2 n = (if n % 5 = 3 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitFive3 n = (if n % 5 = 2 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.mitFive4 n = (if n % 5 = 1 then 1 else 0)"
+    ]
+  },
+  "external-nat-wehar-cycle": {
+    "rule": "wehar2",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.wehar2 n = (if n % 4 = 1 ∨ n % 4 = 2 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.wehar3 n = (if n % 4 = 0 ∨ n % 4 = 1 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.wehar4 n = (if n % 4 = 0 ∨ n % 4 = 3 then 1 else 0)",
+      "ATPResearch.ExternalNatCases.wehar5 n = (if n % 4 = 2 ∨ n % 4 = 3 then 1 else 0)"
+    ]
+  },
+  "external-nat-wehar-start": null,
+  "external-nat-fib-original": {
+    "rule": "fibLeft",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.fibLeft n % 2 = (if n % 3 = 2 then 0 else 1)",
+      "ATPResearch.ExternalNatCases.fibRight n % 2 = (if n % 3 = 2 then 0 else 1)"
+    ]
+  },
+  "external-nat-fib-mod-two-base": {
+    "rule": "fibTwoBaseLeft",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.fibTwoBaseLeft n = (if n % 3 = 2 then 0 else 1)",
+      "ATPResearch.ExternalNatCases.fibTwoBaseRight n = (if n % 3 = 2 then 0 else 1)"
+    ]
+  },
+  "external-nat-fib-mod-two-guard": {
+    "rule": "fibModTwoLeft",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.fibModTwoLeft n = (if n % 3 = 2 then 0 else 1)",
+      "ATPResearch.ExternalNatCases.fibModTwoRight n = (if n % 3 = 2 then 0 else 1)"
+    ]
+  },
+  "external-nat-fib-mod-three-guard": {
+    "rule": "fibModThreeLeft",
+    "index": 1,
+    "motives": [
+      "ATPResearch.ExternalNatCases.fibModThreeLeft n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0",
+      "ATPResearch.ExternalNatCases.fibModThreeRight n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0"
+    ]
+  },
+  "external-nat-sf-even-successor": null,
+  "mutual-nat-zero-left": {
+    "rule": "zeroLeft",
+    "motives": ["zeroLeft n = 0", "zeroRight n = 0"],
+    "index": 1
+  },
+  "mutual-nat-zero-right": {
+    "rule": "zeroLeft",
+    "motives": ["zeroLeft n = 0", "zeroRight n = 0"],
+    "index": 2
+  },
+  "mutual-nat-even": {
+    "rule": "evenIndicator",
+    "motives": ["evenIndicator n = 1 - n % 2", "oddIndicator n = n % 2"],
+    "index": 1
+  },
+  "mutual-nat-odd": {
+    "rule": "evenIndicator",
+    "motives": ["evenIndicator n = 1 - n % 2", "oddIndicator n = n % 2"],
+    "index": 2
+  },
+  "mutual-nat-double-original": null,
+  "mutual-nat-double-alternating": {
+    "rule": "doubleAlternating",
+    "motives": ["doubleAlternating n = n + n", "doubleOther n = n + n"],
+    "index": 1
+  },
+  "mutual-nat-double-residue": {
+    "rule": "doubleWithResidue",
+    "motives": ["doubleWithResidue n = n + n", "True"],
+    "index": 1
+  },
+  "mutual-nat-double-reassociated": {
+    "rule": "doubleReassociated",
+    "motives": ["doubleReassociated n = n + n", "True"],
+    "index": 1
+  },
+  "mutual-nat-delayed-residue": {
+    "rule": "doubleWithResidue",
+    "motives": ["doubleWithResidue n = n + n", "True"],
+    "index": 1
+  },
+  "mutual-nat-delayed-reassociated": {
+    "rule": "doubleReassociated",
+    "motives": ["doubleReassociated n = n + n", "True"],
+    "index": 1
+  },
+  "mutual-nat-early-three-state": {
+    "rule": "advance",
+    "motives": ["advance n = 5 + 3 * n", "True", "True"],
+    "index": 1
+  },
+  "mutual-nat-clock": {
+    "rule": "clock",
+    "motives": ["clock n = n % 3", "nextPhase n = (n % 3 + 1) % 3", "lastPhase n = (n % 3 + 2) % 3"],
+    "index": 1
+  },
+  "mutual-nat-next-phase": {
+    "rule": "clock",
+    "motives": ["clock n = n % 3", "nextPhase n = (n % 3 + 1) % 3", "lastPhase n = (n % 3 + 2) % 3"],
+    "index": 2
+  },
+  "mutual-nat-dial": {
+    "rule": "dial",
+    "motives": ["dial n = Nat.mod n 4", "mirrorDial n = 3 - n % 4"],
+    "index": 1
+  },
+  "mutual-nat-mirror-dial": {
+    "rule": "dial",
+    "motives": ["dial n = Nat.mod n 4", "mirrorDial n = 3 - n % 4"],
+    "index": 2
+  },
+  "mutual-nat-late-jump": {
+    "rule": "drift",
+    "motives": ["drift n = n % 3", "lateJump n = n % 3"],
+    "index": 1
+  }
+}

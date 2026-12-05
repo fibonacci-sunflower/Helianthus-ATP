@@ -1,0 +1,32 @@
+[
+  {
+    "id": "schedule-affine-cycle",
+    "domain": "arithmetic",
+    "family": "joint-schedule-affine-cycle",
+    "statement": "∀ n : Nat, cycleA n = n + n + (n + n) + 3"
+  },
+  {
+    "id": "schedule-ordinary-solvable-cycle",
+    "domain": "arithmetic",
+    "family": "joint-schedule-cancelled-cycle",
+    "statement": "∀ n : Nat, cancelledA n = n + n + 2"
+  },
+  {
+    "id": "schedule-late-companion-deviation",
+    "domain": "arithmetic",
+    "family": "joint-schedule-masked-cycle",
+    "statement": "∀ n : Nat, maskedA n = n + 1"
+  },
+  {
+    "id": "schedule-acyclic-edge",
+    "domain": "arithmetic",
+    "family": "joint-schedule-one-way",
+    "statement": "∀ n : Nat, oneWay n = walk n"
+  },
+  {
+    "id": "schedule-forwarding-wrapper",
+    "domain": "arithmetic",
+    "family": "joint-schedule-forwarding",
+    "statement": "∀ n : Nat, forwarding n = n + n + n"
+  }
+]

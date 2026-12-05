@@ -1,0 +1,32 @@
+[
+  {
+    "id": "successor-direct-alias",
+    "domain": "arithmetic",
+    "family": "joint-successor-direct",
+    "statement": "∀ n : Nat, directA n = n + n + 1"
+  },
+  {
+    "id": "successor-guarded-ring",
+    "domain": "arithmetic",
+    "family": "joint-successor-ring",
+    "statement": "∀ n : Nat, ringA n = 5 + n + (n + n)"
+  },
+  {
+    "id": "successor-wrapped-call",
+    "domain": "arithmetic",
+    "family": "joint-successor-wrapper",
+    "statement": "∀ n : Nat, wrappedA n = n + n + n + 4"
+  },
+  {
+    "id": "successor-crossing-subtraction",
+    "domain": "arithmetic",
+    "family": "joint-successor-crossing",
+    "statement": "∀ n : Nat, crossingA n = n + n + 2"
+  },
+  {
+    "id": "successor-ordinary-recursion",
+    "domain": "arithmetic",
+    "family": "joint-successor-ordinary-recursion",
+    "statement": "∀ n : Nat, plain n = n + n"
+  }
+]

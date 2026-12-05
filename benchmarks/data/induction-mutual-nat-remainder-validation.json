@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mutual-nat-additive-remainder",
+    "family": "additive-growth-remainder",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatRemainderCases.rise n % 5 = (3 * (n % 5)) % 5",
+    "function": "rise",
+    "simp": ["rise", "ahead"]
+  },
+  {
+    "id": "mutual-nat-remainder-late-jump",
+    "family": "additive-growth-late-divergence",
+    "domain": "mutual-nat-period-five",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatRemainderCases.lateRise n % 5 = (3 * (n % 5)) % 5",
+    "function": "lateRise",
+    "simp": ["lateRise", "lateAhead"]
+  },
+  {
+    "id": "mutual-nat-remainder-subtraction",
+    "family": "truncated-subtraction-remainder",
+    "domain": "mutual-nat-period-three",
+    "statement": "∀ n : Nat, ATPResearch.MutualNatRemainderCases.subRoot n % 3 = (2 * (n % 3)) % 3",
+    "function": "subRoot",
+    "simp": ["subRoot", "subPeer"]
+  }
+]

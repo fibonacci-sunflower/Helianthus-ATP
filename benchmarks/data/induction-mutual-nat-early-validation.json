@@ -1,0 +1,10 @@
+[
+  {
+    "id": "mutual-nat-early-three-state",
+    "domain": "mutual-nat-early-cancellation",
+    "family": "three-state-affine-residue",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatEarlyCases.advance n = 5 + 3 * n",
+    "function": "advance",
+    "simp": ["advance", "phase", "window"]
+  }
+]

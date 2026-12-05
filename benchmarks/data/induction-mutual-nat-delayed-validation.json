@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mutual-nat-delayed-residue",
+    "domain": "mutual-nat-delayed-cancellation",
+    "family": "tip-prod-double",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatDelayedCases.doubleWithResidue n = n + n",
+    "function": "doubleWithResidue",
+    "simp": ["doubleWithResidue", "residue"],
+    "source": "TIP prod/prop_01.smt2, cancelling companion that first wraps after the sampling window"
+  },
+  {
+    "id": "mutual-nat-delayed-reassociated",
+    "domain": "mutual-nat-delayed-cancellation",
+    "family": "tip-prod-double",
+    "statement": "∀ (n : Nat), ATPResearch.MutualNatDelayedCases.doubleReassociated n = n + n",
+    "function": "doubleReassociated",
+    "simp": ["doubleReassociated", "reassociatedResidue"],
+    "source": "TIP prod/prop_01.smt2, equivalent affine arithmetic with a cancelling companion that first wraps after the sampling window"
+  }
+]
