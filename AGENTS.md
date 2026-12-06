@@ -10,6 +10,8 @@ Do not assume that existing theorem-proving paradigms are optimal. You are encou
 
 Any major results should be also be recorded in README.md, so that users inspecting this research project can immediately see what the research has yielded the first time they open the project.
 
+Keep the README command examples runnable as the CLI changes. After `lake build`, run `python3 -m unittest benchmarks.test_playground.PlaygroundTest.test_readme_cli_examples` when changing the CLI, its example solvers, or the examples themselves.
+
 ## Requirements
 
 The resulting algorithms should ideally:

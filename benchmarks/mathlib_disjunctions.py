@@ -1,4 +1,4 @@
-"""Compare the CLI portfolio with and without disjunct lookup on a pinned Mathlib slice."""
+"""Compare imported theorem lookup strategies on a pinned Mathlib slice."""
 
 import argparse
 import json
@@ -7,14 +7,16 @@ import subprocess
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from atp import PORTFOLIO, PROOF_IMPORTS, run_lean, search
+from atp import LEAN, PORTFOLIO, PROOF_IMPORTS, run_lean, search
 
-MODULES = (
-    "Mathlib.Data.Nat.Prime.Infinite",
-    "Mathlib.Data.Set.Basic",
-    "Mathlib.NumberTheory.Real.Irrational",
-)
+MODULES = {
+    "prime": "Mathlib.Data.Nat.Prime.Infinite",
+    "set": "Mathlib.Data.Set.Basic",
+    "irrational": "Mathlib.NumberTheory.Real.Irrational",
+    "image": "Mathlib.Data.Set.Image",
+}
 MATHLIB_REVISION = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 CASES = (
     ("prime-left", "∀ n : Nat, (∃ p, n ≤ p ∧ Nat.Prime p) ∨ Nat.Prime 1",
@@ -39,6 +41,33 @@ rcases instanceProof with equality | impossible
 · exact impossible"""),
     ("irrational-square-roots", "Irrational (Real.sqrt 0) ∨ Irrational (Real.sqrt 1)",
      False, "simp"),
+    ("image-union", "∀ (f : Nat → Nat) (s t : Set Nat), f '' (s ∪ t) = f '' s ∪ f '' t ∨ False",
+     True, "intro f s t; exact Or.inl (Set.image_union f s t)"),
+    ("image-wrong-connective",
+     "∀ (f : Nat → Nat) (s t : Set Nat), f '' (s ∪ t) = f '' s ∩ f '' t ∨ False",
+     False, """intro claim
+rcases claim id Set.univ ∅ with equality | impossible
+· have member : 0 ∈ id '' ((Set.univ : Set Nat) ∪ ∅) := by simp
+  rw [equality] at member
+  simpa using member
+· exact impossible"""),
+    ("image-inter-subset",
+     "∀ (f : Nat → Nat) (s t : Set Nat), False ∨ f '' (s ∩ t) ⊆ f '' s ∩ f '' t",
+     True, "intro f s t; exact Or.inr (Set.image_inter_subset f s t)"),
+    ("image-inter-reversed",
+     "∀ (f : Nat → Nat) (s t : Set Nat), False ∨ f '' s ∩ f '' t ⊆ f '' (s ∩ t)",
+     False, """intro claim
+rcases claim (fun _ => 0) {0} {1} with impossible | subset
+· exact impossible
+· have member : 0 ∈ (fun _ : Nat => (0 : Nat)) '' ({0} : Set Nat) ∩
+      (fun _ : Nat => (0 : Nat)) '' ({1} : Set Nat) := ⟨⟨0, by simp, rfl⟩, ⟨1, by simp, rfl⟩⟩
+  obtain ⟨x, hx, _⟩ := subset member
+  have zero : x = 0 := by simpa using hx.1
+  have one : x = 1 := by simpa using hx.2
+  omega"""),
+    ("image-inter-injective",
+     "∀ (f : Nat → Nat) (s t : Set Nat), Function.Injective f → False ∨ f '' (s ∩ t) = f '' s ∩ f '' t",
+     True, "intro f s t hf; exact Or.inr (Set.image_inter hf)"),
 )
 
 
@@ -64,34 +93,49 @@ def check_case(directory, case, positive, script, timeout):
 
 
 def main():
+    former = [name for name in PORTFOLIO if name != "disjunction-library"]
+    portfolios = {
+        "former": former,
+        "current": PORTFOLIO,
+        "early-isolated": [*former[:2], "disjunction-library", *former[2:]],
+        "lookup-only": ["disjunction-library"],
+        "direct-only": ["disjunction-direct"],
+    }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mathlib_root", type=Path)
     parser.add_argument("--timeout", type=float, default=30)
     parser.add_argument("--case", choices=[case[0] for case in CASES], action="append")
+    parser.add_argument("--mode", choices=portfolios, action="append")
+    parser.add_argument("--measure-rss", action="store_true", help="measure search worker peak RSS with GNU Time")
     args = parser.parse_args()
     setup_mathlib(args.mathlib_root.resolve())
-    portfolios = {
-        "former": [name for name in PORTFOLIO if name != "disjunction-library"],
-        "current": PORTFOLIO,
-        "lookup-only": ["disjunction-library"],
-    }
     with tempfile.TemporaryDirectory(prefix="atp-mathlib-disjunctions-") as temp:
         directory = Path(temp)
         for label, statement, valid, script in CASES:
             if args.case and label not in args.case:
                 continue
             family = label.split("-", 1)[0]
-            module = dict(zip(("prime", "set", "irrational"), MODULES))[family]
+            module = MODULES[family]
             case = {"statement": statement, "imports": [*PROOF_IMPORTS, module]}
             check_case(directory, case, valid, script, args.timeout)
-            for mode, solvers in portfolios.items():
+            for mode in args.mode or portfolios:
+                solvers = portfolios[mode]
                 work = directory / label / mode
                 work.mkdir(parents=True)
                 config = SimpleNamespace(
                     solver=solvers, timeout=args.timeout, heartbeats=200_000, max_nat=0,
                     output_dir=work / "proofs", lean_source=False,
                 )
-                result = search(case, config, work)
+                if args.measure_rss:
+                    rss = work / "rss.txt"
+                    command = ["/usr/bin/time", "-a", "-o", str(rss), "-f", "rss_kib %M", *LEAN]
+                    with patch("atp.LEAN", command):
+                        result = search(case, config, work)
+                    samples = [int(line.split()[1]) for line in rss.read_text().splitlines()
+                               if line.startswith("rss_kib ")] if rss.exists() else []
+                    result["peak_search_worker_rss_kib"] = max(samples, default=None)
+                else:
+                    result = search(case, config, work)
                 for key in ("certificate", "replay_file", "replay_command"):
                     result.pop(key, None)
                 print(json.dumps({"case": label, "true": valid, "mode": mode, **result}), flush=True)

@@ -1192,7 +1192,7 @@ Use a separate Mathlib checkout at tag `v4.36.0`. The benchmark checks its exact
 In the Mathlib checkout, prepare the scoped build cache.
 
 ```sh
-lake exe cache get Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.Set.Basic Mathlib.NumberTheory.Real.Irrational
+lake exe cache get Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.Set.Basic Mathlib.NumberTheory.Real.Irrational Mathlib.Data.Set.Image
 ```
 
 From the ATP repository, with the pinned Lean binaries on the path, run:
@@ -1202,4 +1202,6 @@ lake build ATPResearch Batteries Aesop
 python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90
 ```
 
-The harness checks a Lean oracle proof for each case before scoring. It uses the CLI's forward search and certificate replay with the former portfolio, the current portfolio, and disjunct lookup alone. The three arms share the 200,000-heartbeat limit and the same imports for a given case. Each row reports tactic heartbeats, process timing, solver identity, and replay status where available. Repeat `--case` to run a subset. The proof and refutation oracles are elaborated in separate processes and are unavailable to the search.
+The harness checks a Lean oracle proof for each case before scoring. It uses the CLI's forward search and certificate replay with the former portfolio, the current late-lookup portfolio, an early-isolated lookup portfolio, and two lookup-only arms. The arms share the 200,000-heartbeat limit and the same imports for a given case. Each row reports tactic heartbeats, process timing, solver identity, and replay status where available. Repeat `--case` to run a subset or `--mode` to select arms. The proof and refutation oracles are elaborated in separate processes and are unavailable to the search.
+
+Compare the general library lookup with the direct theorem scan by passing `--mode lookup-only --mode direct-only --measure-rss`. GNU Time reports the largest peak RSS among the forward search workers for each case, including import startup. The independent certificate replay and oracle checks are timed separately.

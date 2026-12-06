@@ -2343,3 +2343,54 @@ The irrationality module loaded and both oracle propositions checked. Both arms 
 **Verification.** Lean checked all six oracle labels and independently replayed all five successful certificates. The pinned dependencies built successfully. The harness digest is `38b9cfd617f851229ad7bb0300e08f8a7a4de7d008ca8eff40ec6ff55dcda609`.
 
 **Next experiment.** Keep this research direction and isolate the lookup so a memory failure cannot abort ordinary search. Compare current ordering against lookup invoked after cheaper tactics, using this suite as a regression and a separate family for transfer. Measure coverage, open-goal cost, and certificate size to decide whether the saved proof work warrants early lookup.
+
+## CLI follow-up · Isolate disjunct lookup and schedule it after ordinary search
+
+**Change.** Run disjunct lookup in its own Lean worker. The default portfolio calls it after the ordinary tactics leave the goal open. Explicit solver order is preserved by splitting contiguous ordinary tactics and lookup into separate stages. A failed lookup records its status and diagnostic, and a memory abort or timeout leaves later requested stages available. The sampler runs once before the chosen solvers. The lookup worker gets at most 50,000 heartbeats and at most half the remaining budget, with a minimum of one heartbeat when there is still budget. If a worker aborts before reporting its work, the scheduler charges the assigned cap. Successful certificates still use independent replay against the original goal. [Implementation](../atp.py) · [Usage](../README.md#try-proof-search-on-your-own-statement)
+
+**Protocol.** Rerun the six Mathlib cases with late lookup and with lookup isolated after reflexivity and decidability. Add set-image distribution and a false intersection variant as a fresh transfer family. Match Lean import scope, axiom policy, nominal aggregate tactic budget, per-process timeout, and memory limit. Compare total forward-search wall time, including worker imports and proof export, and separately record certificate size. Lean checks the labels in an independent oracle process. [Benchmark](../benchmarks/mathlib_disjunctions.py)
+
+| Goal | Late isolated lookup | Early isolated lookup |
+| --- | --- | --- |
+| Prime lower bound | Verified by lookup, 7.29 s | Verified by lookup, 6.57 s |
+| Set distributivity | Verified by Grind, 1.49 s | Verified by lookup, 5.94 s |
+| Irrational square root | Contained memory limit, 12.00 s | Contained memory limit, 13.15 s |
+| Prime reversed bound | Open, 7.04 s | Open, 8.54 s |
+| Set wrong connective | Open, 6.37 s | Open, 7.89 s |
+| Irrational square roots of zero and one | Contained memory limit, 11.21 s | Contained memory limit, 13.12 s |
+| Set-image union | Verified by Grind, 1.67 s | Verified by lookup, 5.83 s |
+| Set-image wrong connective | Open, 6.95 s | Open, 8.37 s |
+
+Late and early isolation both proved three goals. Late scheduling avoided a lookup process on the two set successes, saving about four seconds each. It took about 0.71 s longer on the prime goal, which needed lookup either way. Both prime certificates were 2,512 bytes. The set distributivity and image certificates were roughly 567 KB through Grind and 5.95 KB and 5.42 KB through lookup. Both schedules contained the four previously fatal memory-limit events across the two irrational cases and left those propositions open to the CLI's later recovery logic. The explicit early schedule still ran ordinary tactics after the failed lookup. On completed negative controls, late scheduling saved roughly one extra Lean process launch over the early split. Lookup retains a measurable cost on open disjunctions. [Raw results](../results/mathlib-disjunctions-isolated-v4.36.0.jsonl)
+
+The timings are a single paired run per goal and include startup. They motivate late lookup as the default for this scope while keeping explicit lookup selection available to users who prefer the library proof. Isolation addresses the fatal failure mode. It does not make the current library index fit the irrationality import.
+
+**Verification.** `lake build` succeeded. Three targeted CLI regressions passed, covering native lookup memory abort, exact matches on either disjunct, and verified conditional recovery. Lean checked all eight oracle labels and independently replayed all six successful certificates across the two schedules.
+
+**Disposition.** Keep the resource-isolated schedule. The next experiment should compare the existing library search against a bounded direct-match index of imported theorem conclusions. Start with the failed irrationality cases and separate exact-match controls, and measure memory, misses, and replayed proof quality under the same worker limits.
+
+## Phase 4 follow-up · Scan imported theorem conclusions under a memory limit
+
+**Hypothesis.** The irrationality failures came from building and querying Lean's general library-search index. A direct theorem application can use a small amount of additional memory by scanning already imported signatures. Keep an explicit solver if it verifies the square-root-of-two disjunction within the existing worker limit and proves a fresh exact-match goal while rejecting the false controls. Keep the general lookup available for any coverage the direct scan loses. The comparison is against Lean's `LibrarySearch.librarySearch` under the same outer branch and worker budgets.
+
+**Mechanism.** Visit imported modules in reverse environment order and examine only theorem and axiom-shaped signatures. For each disjunct, strip leading binders from the candidate type and compare rigid syntax to depth 12, treating theorem bound variables as wildcards. Try Lean's ordinary theorem application with fresh universes on surviving candidates. Restore the metavariable state after a failure and accept only an application that closes every premise and whose transitive axioms are allowed. Lean independently replays the exported proof against the original disjunction. The scan holds no environment-wide index and caps each branch at 500,000 signature visits and 128 applications, alongside the existing heartbeat and worker limits. The bounded shape comparison can miss definitional matches. The scan also leaves some goals open when a theorem needs a premise, even if it is available locally. [Lean implementation](../ATPResearch/Search/Playground.lean)
+
+**Implementation findings.** Early runs missed known matches because `Or.inl` and `Or.inr` can leave the branch type represented by an assigned metavariable. Instantiating it before running the syntax filter exposed the intended proposition. The square-root case also exposed two elaborated forms of the same numeral. The target abbreviation named a proof nested in the `OfNat` instance, while the theorem type embedded it. The filter now compares the numeral's value and carrier and leaves instance conversion to Lean's application check. Lean can also export a proved theorem with an axiom-shaped signature, so the tactic checks transitive dependencies before accepting an application. [Lean environment implementation](https://github.com/leanprover/lean4/blob/v4.36.0/src/Lean/Environment.lean)
+
+**Protocol.** Compare the two lookup-only solvers on the prior eight pinned Mathlib cases and three image-intersection cases. The fresh goals test a direct subset theorem, a false reversed inclusion, and a true equality whose corresponding theorem needs injectivity. Hold imports, axiom policy, 200,000 total heartbeats, worker memory cap, and 90-second per-process timeout fixed. Measure the largest peak RSS among forward-search workers with GNU Time, including import startup. Oracle and replay processes are separate. The test intentionally measures reuse of an available theorem as one branch of a larger goal. [Harness](../benchmarks/mathlib_disjunctions.py)
+
+| Case | General lookup | Direct scan |
+| --- | --- | --- |
+| Prime lower bound | Verified, 6.42 s, 2,164 MiB | Verified, 3.26 s, 1,960 MiB |
+| Set distributivity | Verified, 6.33 s, 1,995 MiB | Verified, 3.47 s, 1,813 MiB |
+| Irrational square root | Memory limit, 11.33 s, 3,214 MiB | Verified, 4.57 s, 2,756 MiB |
+| Irrational square roots of zero and one | Memory limit, 10.83 s, 3,214 MiB | Open, 4.87 s, 2,757 MiB |
+| Set-image intersection inclusion | Verified, 6.29 s, 2,025 MiB | Verified, 3.45 s, 1,837 MiB |
+
+The verified square-root certificate is 3,761 bytes. The shared successes have matching certificate sizes. The table uses one measured run per arm, with the unchanged general lookup measured before the final numeral matching fix. Search time includes Lean startup and proof export. Peak RSS includes startup and can exceed the configured Lean allocation limit because it measures process residency. [General lookup measurements](../results/mathlib-disjunctions-direct-final-v4.36.0.jsonl) · [Final direct scan measurements](../results/mathlib-disjunctions-direct-numerals-v4.36.0.jsonl)
+
+Both arms verified five of six true goals and neither returned a proof for any of the five false controls. General lookup closed the injective-image equality using the local injectivity premise. The direct scan left it open after requiring zero remaining goals at theorem application. Across the four common successes, the scan cut forward-search time by about 45–49% and peak RSS by about 9%. Lean independently replayed ten successful search certificates across the two arms. The oracles checked all 11 labels in each run.
+
+**Verification.** The final `lake build` succeeded. All three targeted tests passed, covering the four README CLI examples, reuse of an imported theorem on either disjunct, and recovery after a native lookup worker memory abort.
+
+**Disposition.** Retain the direct scan as the explicit `disjunction-direct` solver. Freeze the current version for Phase 5 and characterize the fragment covered by the filter and premise-free application, including the effect of the declaration and application caps. Then evaluate a separate integration candidate that runs the direct scan before general lookup. Its value depends on the cost of an additional worker on open goals, the recovered proofs, and how often ordinary or partial search would have closed the goal anyway.

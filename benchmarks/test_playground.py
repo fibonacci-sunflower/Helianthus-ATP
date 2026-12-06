@@ -1,11 +1,17 @@
 """End-to-end tests for user-facing search and proof replay (requires lake build)."""
 
 import json
+import re
+import shlex
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from atp import DEFAULT_TIMEOUT, search
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = [sys.executable, str(ROOT / "atp.py"), "--json"]
@@ -22,7 +28,7 @@ class PlaygroundTest(unittest.TestCase):
     def search(self, output_dir, *options, exit_code):
         result = subprocess.run(
             [*CLI, "--output-dir", str(output_dir), *options], cwd=ROOT,
-            text=True, capture_output=True, timeout=45,
+            text=True, capture_output=True, timeout=4 * DEFAULT_TIMEOUT,
         )
         self.assertEqual(result.returncode, exit_code, result.stdout + result.stderr)
         return json.loads(result.stdout)
@@ -32,7 +38,7 @@ class PlaygroundTest(unittest.TestCase):
         self.assertEqual(certificate.parent.parent, output)
         self.assertEqual(certificate.stat().st_size, found["verification"]["certificate_bytes"])
         replay = subprocess.run(found["replay_command"], cwd=ROOT, capture_output=True,
-                                text=True, timeout=30)
+                                text=True, timeout=DEFAULT_TIMEOUT)
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
         self.assertIn("atp_verified", replay.stdout)
 
@@ -48,11 +54,49 @@ class PlaygroundTest(unittest.TestCase):
         hidden_certificate = certificate.with_suffix(".hidden")
         certificate.rename(hidden_certificate)
         try:
-            replay = subprocess.run(source["command"], cwd=ROOT, capture_output=True, text=True, timeout=30)
+            replay = subprocess.run(source["command"], cwd=ROOT, capture_output=True,
+                                    text=True, timeout=DEFAULT_TIMEOUT)
             self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
             self.assertIn("'atp_proof'", replay.stdout)
         finally:
             hidden_certificate.rename(certificate)
+
+    def test_readme_cli_examples(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        commands = re.findall(r"^```sh\n(python3 atp\.py .*?)\n^```$", readme, re.MULTILINE | re.DOTALL)
+        expected = [
+            ("proved", "statement_search"),
+            ("disproved", "negation_search"),
+            ("disproved", "negation_search"),
+            ("inconclusive", None),
+        ]
+        self.assertEqual(len(commands), len(expected))
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            for command, (result, polarity) in zip(commands, expected):
+                with self.subTest(command=command):
+                    options = shlex.split(command.replace("\\\n", ""))[2:]
+                    report = self.search(output, *options, exit_code=int(polarity is None))
+                    self.assertEqual(report["result"], result)
+                    if polarity is None:
+                        for side in ("statement_search", "negation_search"):
+                            self.assertTrue(Path(report[side]["conditional"]["certificate"]).is_file())
+                    else:
+                        found = report[polarity]
+                        self.assertTrue(Path(found["certificate"]).is_file())
+                        if "--lean-source" in options:
+                            self.assertEqual(found["proof_source"]["status"], "verified")
+                            self.assertTrue(Path(found["proof_source"]["file"]).is_file())
+
+    def test_nat_square_expansion_saves_verified_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            report = self.search(
+                output, "--lean-source", "--statement", "∀ n : Nat, (n+1)^2 = n^2 + 2*n + 1",
+                exit_code=0,
+            )
+            self.assertEqual(report["result"], "proved")
+            self.replay_source(report["statement_search"])
 
     def test_periodic_proof_and_refutation_are_replayable(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -123,17 +167,41 @@ class PlaygroundTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"
             cases = (
-                (f"{namespace}.Known ∨ {namespace}.Other", ()),
-                (f"{namespace}.Other ∨ {namespace}.Known", ("--solver", "disjunction-library")),
+                (f"{namespace}.Known ∨ {namespace}.Other", None),
+                (f"{namespace}.Other ∨ {namespace}.Known", "disjunction-library"),
+                (f"{namespace}.Known ∨ {namespace}.Other", "disjunction-direct"),
+                (f"{namespace}.Other ∨ {namespace}.Known", "disjunction-direct"),
             )
-            for statement, options in cases:
-                with self.subTest(statement=statement):
+            for statement, solver in cases:
+                with self.subTest(statement=statement, solver=solver):
+                    options = ("--solver", solver) if solver else ()
                     report = self.search(output, "--import", module, "--statement", statement,
                                          *options, exit_code=0)
                     found = report["statement_search"]
                     self.assertEqual(report["result"], "proved")
-                    self.assertEqual(found["solver"], "disjunction-library")
+                    self.assertEqual(found["solver"], solver or "disjunction-library")
                     self.replay(found, output)
+
+    def test_lookup_memory_abort_allows_later_requested_solver(self):
+        attempted = []
+
+        def worker(source, _timeout):
+            attempted.append(source.read_text(encoding="utf-8"))
+            if "atp_disjunction_library" in attempted[-1]:
+                return -6, "lean::memory_exception: excessive memory consumption", 0.1
+            return 1, ('{"data":"atp_tactic_work: 0 0","severity":"information"}\n'
+                       'atp_search_exhausted'), 0.1
+
+        args = SimpleNamespace(solver=["disjunction-library", "omega"],
+                               heartbeats=200_000, timeout=30, max_nat=0)
+        with tempfile.TemporaryDirectory() as temp, patch("atp.run_lean", side_effect=worker):
+            result = search({"statement": "False ∨ False", "imports": []}, args, Path(temp))
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertIn("memory limit", result["lookup_attempts"][0]["diagnostic"])
+        self.assertEqual(len(attempted), 3)
+        self.assertNotIn('"omega"', attempted[1])
+        self.assertIn('"omega"', attempted[2])
+        self.assertIn("maxHeartbeats 150000", attempted[2])
 
     def test_second_pass_can_finish_the_original_proof(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -11,6 +11,7 @@ import signal
 import subprocess
 import tempfile
 import time
+from itertools import groupby
 from pathlib import Path
 
 from benchmarks.protected import LEAN_MEMORY_MB, MODULE, ROOT, goal_source, verify
@@ -35,8 +36,14 @@ ACCUMULATOR_REFUTERS = {
 }
 TACTICS.update(ACCUMULATOR_REFUTERS)
 TACTICS["disjunction-library"] = "atp_disjunction_library"
-PORTFOLIO = ("rfl", "decide", "disjunction-library", "induct-auto-periodic-table", "horn-demand", "omega", "grind", "aesop")
+TACTICS["disjunction-direct"] = "atp_disjunction_direct"
+LOOKUP_SOLVERS = {"disjunction-library", "disjunction-direct"}
+PORTFOLIO = (
+    "rfl", "decide", "induct-auto-periodic-table", "horn-demand", "omega", "grind", "aesop",
+    "disjunction-library",
+)
 LEAN = ["lake", "env", "lean", "-t", "0", "-j", "1", "-M", str(LEAN_MEMORY_MB)]
+DEFAULT_TIMEOUT = 90
 SIMPLIFY = "simp_all (config := { failIfUnchanged := false })"
 PARTIAL_TACTICS = (
     ("simplification", f"intros\n{SIMPLIFY}"),
@@ -80,12 +87,12 @@ def messages(output, severity=None):
                 yield message["data"]
 
 
-def search_source(case, certificate, args):
-    tactics = [("counterexample", f"atp_counterexample {args.max_nat}")]
-    tactics.extend((name, TACTICS[name]) for name in args.solver or PORTFOLIO)
+def search_source(case, certificate, args, solvers, heartbeats, *, sample):
+    tactics = [("counterexample", f"atp_counterexample {args.max_nat}")] if sample else []
+    tactics.extend((name, TACTICS[name]) for name in solvers)
     lines = [
         goal_source(case, "Export").rstrip(),
-        f"set_option maxHeartbeats {args.heartbeats} in",
+        f"set_option maxHeartbeats {heartbeats} in",
         "theorem atp_search_proof : atp_target := by",
         "  atp_profile",
         "    atp_try_search",
@@ -174,11 +181,11 @@ def save_proof(case, data, args):
     return saved
 
 
-def search(case, args, directory):
+def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolated):
     source = directory / "Search.lean"
     certificate = directory / "exported.json"
     certificate.unlink(missing_ok=True)
-    source.write_text(search_source(case, certificate, args), encoding="utf-8")
+    source.write_text(search_source(case, certificate, args, solvers, heartbeats, sample=sample), encoding="utf-8")
     code, output, elapsed = run_lean(source, args.timeout)
     result = {"search_seconds": elapsed}
     witness = None
@@ -199,6 +206,8 @@ def search(case, args, directory):
     if code is None:
         return {**result, "status": "timeout"}
     if code != 0:
+        if isolated and any(marker in output for marker in ("lean::memory_exception", "excessive memory consumption")):
+            return {**result, "status": "resource_limit", "diagnostic": "Library lookup reached Lean's memory limit."}
         if "atp_search_exhausted" in output:
             return {**result, "status": "exhausted"}
         if any(hint in output for hint in ("maximum number of heartbeats", "maximum recursion depth")):
@@ -214,6 +223,38 @@ def search(case, args, directory):
     if witness is not None:
         result["witness"] = witness
     return {**result, "status": "verified", **save_proof(case, data, args)}
+
+
+def search(case, args, directory):
+    stages = [(lookup is not None, list(names)) for lookup, names in
+              groupby(args.solver or PORTFOLIO, key=lambda name: name if name in LOOKUP_SOLVERS else None)]
+    if stages[0][0]:
+        stages.insert(0, (False, []))
+    remaining = args.heartbeats
+    totals = {"search_seconds": 0.0}
+    lookups = []
+    status = "exhausted"
+    for index, (isolated, solvers) in enumerate(stages):
+        if remaining == 0:
+            status = "resource_limit"
+            break
+        # An isolated worker that aborts may never report a heartbeat count.
+        # Reserve only part of the budget so later requested tactics can still run.
+        budget = min(50_000, max(1, remaining // 2)) if isolated else remaining
+        result = search_worker(case, args, directory, solvers, budget, sample=index == 0, isolated=isolated)
+        for metric in ("search_seconds", "raw_heartbeats", "tactic_seconds"):
+            if metric in result:
+                totals[metric] = totals.get(metric, 0) + result[metric]
+        if isolated:
+            lookups.append({key: result[key] for key in
+                            ("status", "search_seconds", "raw_heartbeats", "diagnostic") if key in result})
+        if result["status"] in ("verified", "verification_failed", "error"):
+            return {**result, **totals, **({"lookup_attempts": lookups} if lookups else {})}
+        if result["status"] != "exhausted":
+            status = result["status"]
+        used = (result["raw_heartbeats"] + 999) // 1000 if "raw_heartbeats" in result else budget
+        remaining = max(0, remaining - min(budget, used))
+    return {**totals, "status": status, **({"lookup_attempts": lookups} if lookups else {})}
 
 
 def search_partial(case, args, directory):
@@ -327,9 +368,15 @@ def run(statement, args):
         code, output, report["preparation_seconds"] = run_lean(prepare, args.timeout)
         if code != 0:
             details = "\n".join(messages(output, "error")) or output.strip()
+            if code is None:
+                details = (
+                    f"Statement preparation timed out after {args.timeout:g} seconds while loading imports "
+                    "or elaborating the proposition. Use --timeout SECONDS to allow more time."
+                    + (f"\n{details}" if details else "")
+                )
             return {
                 **report, "result": "error",
-                "diagnostic": "Statement preparation timed out" if code is None else details,
+                "diagnostic": details,
             }, 2
         cases = {
             "statement_search": {"imports": imports, "statement": statement},
@@ -397,6 +444,11 @@ def display(report):
             print(side["diagnostic"])
         if "verification" in side:
             display_proof(side)
+        for lookup in side.get("lookup_attempts", []):
+            if diagnostic := lookup.get("diagnostic"):
+                print(f"  Lookup       {diagnostic}")
+            elif lookup["status"] == "timeout":
+                print(f"  Lookup       Timed out after {lookup['search_seconds']:.3f} s")
         if "partial_search_seconds" in side:
             print(f"  Partial search  {side['partial_search_seconds']:.3f} s")
         if conditional := side.get("conditional"):
@@ -418,7 +470,8 @@ def main():
                         help="import a built Lean module; repeat for multiple modules")
     parser.add_argument("--solver", choices=sorted(TACTICS), action="append",
                         help="run the chosen tactics in order; repeat this option to build a portfolio")
-    parser.add_argument("--timeout", type=float, default=30, help="seconds per Lean process (default 30)")
+    parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
+                        help="seconds per Lean process, including startup (default %(default)s)")
     parser.add_argument("--heartbeats", type=int, default=200_000, help="Lean heartbeat budget per search")
     parser.add_argument("--max-nat", type=int, default=32, help="largest Nat witness to sample (default 32)")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "results" / "proofs",
