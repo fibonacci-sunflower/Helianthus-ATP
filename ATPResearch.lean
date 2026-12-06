@@ -6,12 +6,14 @@ import ATPResearch.Benchmark.Profile
 import ATPResearch.Search.Horn
 import ATPResearch.Search.FiniteSet
 import ATPResearch.Search.IntDivisibility
+import ATPResearch.Search.IntCongruence
 import ATPResearch.Search.AlgebraCountermodel
 import ATPResearch.Search.Induction
 import ATPResearch.Benchmark.InductionCases
 import ATPResearch.Benchmark.InductionTransferCases
 import ATPResearch.Search.JointInduction
 import ATPResearch.Search.Playground
+import ATPResearch.Benchmark.LibraryLookupCases
 import ATPResearch.Search.Partial
 import ATPResearch.Benchmark.JointInductionCases
 import ATPResearch.Benchmark.JointOffsetCases
@@ -53,6 +55,8 @@ import ATPResearch.Theory.AlgebraCountermodel
 import ATPResearch.Theory.SiblingReuse
 import ATPResearch.Theory.ListDecomposition
 import ATPResearch.Theory.PartialConditions
+import ATPResearch.Theory.GraphReachability
+import ATPResearch.Theory.IntCongruence
 import ATPResearch.Search.Equations
 import ATPResearch.Search.SiblingReuse
 import ATPResearch.Search.ListDecomposition

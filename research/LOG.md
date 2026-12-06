@@ -2186,3 +2186,160 @@ The table uses first-run timings for the standalone kernel declaration step. Pac
 **Verification.** The full Lean build and trust-level-zero graph controls passed. Reproduce with `lake build` and `python3 -m benchmarks.graph_barrier_transfer`. Both runs replayed all ten certificates and produced identical bytes for each encoding across repetitions. The tactic digest is `3f67cb4a9db3519090b94bc8fb6604fb60725522bfdf0ace1a9e5d4c9a2915b8` and the benchmark digest is `0e080d8ff08fcdf67f5f8b240c2e94101b6a757f4c162686327663f1e4d40815`.
 
 **Review after experiment three.** Close the bounded Phase 4 round and retain executable BFS and the packed barrier as opt-in methods. Move to Phase 5 to analyze termination and coverage for finite edge lists, verify the connection between packed bits and the discovered set, and give checking-cost bounds that account for label width. Use a later portfolio round to measure transfer to larger independently sourced directed graphs before changing the default tactic.
+
+## Phase 5 · Coverage and certificate costs for finite graph search
+
+**Frozen scope.** The solver digest is `3f67cb4a9db3519090b94bc8fb6604fb60725522bfdf0ace1a9e5d4c9a2915b8` and the barrier benchmark digest is `0e080d8ff08fcdf67f5f8b240c2e94101b6a757f4c162686327663f1e4d40815`. The reference theorems use the actual reachability relation and Boolean checkers. The executable search and tactic remain frozen. [Lean model](../ATPResearch/Theory/GraphReachability.lean) · [Solver](../ATPResearch/Search/GraphReachability.lean)
+
+### Packed barriers
+
+The reference packer folds bitwise OR over the masks with just bit `v` set, for each vertex label `v`. Lean proves by induction that testing bit `v` of the result is exactly membership in the original vertex list. Duplicate labels and order have no effect on the result of a membership check. Substitution proves equality of the packed and list checker outputs for every edge list and pair of endpoints. Both check that the start is in the set, the target stays outside it, and every edge out of the set stays in the set. Closure and induction on a hypothetical path then establish non-reachability. A length bound on labels also bounds the mask: if all labels are below `W`, the packed number is below `2^W`. The current tactic packs only when all discovered labels are below 4,096. Its checker still reads every original edge and also handles endpoint labels outside the mask. [Packing and equivalence theorems](../ATPResearch/Theory/GraphReachability.lean#L10)
+
+### Queue coverage and termination
+
+Lean proves that extending a witnessed path by a graph edge gives reachability of the newly discovered vertex. The coverage theorem uses four invariants. The start is discovered, every discovered vertex has a path, every discovered vertex was processed at exhaustion, and every successor of a processed vertex was discovered. It follows that a vertex is reachable exactly when it is in the discovered set. The executable maintains these invariants by inspection of its queue transitions: the initial queue contains the start, an edge extension stores the child's reverse path, and each expansion scans all outgoing edges before moving the cursor. The bucket construction groups by source and preserves input order, so it supplies the same outgoing edges as a scan. Checking the target upon dequeue permits early success. At queue exhaustion, the invariant supplies the separating set. [Coverage theorem](../ATPResearch/Theory/GraphReachability.lean#L51)
+
+Enqueue-time marking prevents repeat visits. Every enqueued vertex belongs to the start plus the destinations of the input edges. Lean proves that any duplicate-free list drawn from that domain has at most `E + 1` entries, for `E` input edges, and that this allows at most `E + 2` checks including the final empty-queue check. This is the fuel used by both search routes. The proofs establish the mathematical exhaustion and fuel arguments under the stated invariants. They do not mechanize refinement of the array queue or certify that tactic elaboration stays within its resource limit. Closed graphs that reduce to concrete edges are the supported entry point. Failure to elaborate, decode, or verify leaves the goal open. [Fuel bound](../ATPResearch/Theory/GraphReachability.lean#L61)
+
+### Search and checking costs
+
+With `R` visited vertices, scanning all edges at every expansion tests at most `R E` sources. Indexed expansion builds the buckets once, then scans the outgoing edges of expanded vertices. It still checks whether a destination has been seen against a list of up to `R` entries, so it does not have the linear bound of an adjacency-indexed BFS with constant-time visited membership. A path with `h` hops needs up to `h E` edge comparisons in the current list-based path checker. For a barrier of `S` vertices, the list checker performs at most `2 E + 2` membership tests, each costing up to `S` vertex equality comparisons. The packed checker replaces these with bit tests against a mask of at most `W` bits. In a word-array cost model a single bit read is constant time, while an implementation that shifts a multiprecision value can spend work proportional to its word length. No constant-time guarantee is claimed for Lean kernel reduction. In both encodings the edges remain in the proof, and rendering, kernel checking, and serialization have separate costs. The Phase 4 gains measure the actual behavior on the constructed cycle controls.
+
+**Verification.** The full Lean build, trust-level-zero reference check, and malformed-mask controls passed. All seven public theorems passed the axiom audit. The frozen barrier rerun independently replayed ten certificates and reproduced their exact digests. The theory digest is `7f702c00fe30c7fd8336334c8debd0f3f565e198bb458e7d2437bb1efe0473db`.
+
+**Disposition.** Retain the executable and packed methods as opt-in. Return for a bounded portfolio comparison when independently sourced directed graphs show recurring reachability queries across multiple sizes and label densities. Measure proof and refutation coverage, work on open and unsupported goals, and certificate replay. For the next Phase 3 cycle, investigate deterministic synthesis of modular contradiction certificates for inconsistent integer congruences. Compare a solver that constructs explicit contradiction witnesses with general arithmetic proof search.
+
+## Phase 3 · Construct gcd witnesses for inconsistent integer congruences
+
+**Gap and hypothesis.** Two local congruences about the same integer expression can contradict even when their literal moduli and residues differ. A tactic that searches directly for the shared gcd obstruction may spend less work than general integer arithmetic. Retain it for transfer if it closes several forms under a shared budget, materially reduces work, and rejects a compatible control.
+
+**Mechanism.** Read hypotheses of the form `m ∣ x - a` with literal integer modulus and residue. Scan them in declaration order. For each pair with the same syntactic center `x`, compute `gcd(m,n)` and screen the difference `b - a` by remainder. On a candidate, Lean checks the concrete nondivisibility proposition and applies the gcd divisibility facts to both original hypotheses. Subtracting the two divisible expressions cancels the center and gives the forbidden difference. The rule checks against the actual local hypotheses. This is the established gcd obstruction for the generalized Chinese remainder theorem, applied as an opt-in search tactic. [Generalized CRT notes](https://www.math.uci.edu/~ndonalds/math180a/notes-full.pdf#page=44) · [Implementation](../ATPResearch/Search/IntCongruence.lean)
+
+**Protocol.** Compare the tactic with Omega and Grind at a shared limit of 200,000 heartbeats per probe. Use six constructed inconsistent systems with ordinary, negative, large, and zero moduli, a nonlinear center, and a later contradictory pair. Check satisfiable compatible and coprime systems with concrete witnesses. Include a goal whose centers agree only after a local equality is substituted. [Pilot](../ATPResearch/Benchmark/IntCongruenceCases.lean)
+
+| Contradiction | Witness gcd | Specialized raw heartbeats | Omega raw heartbeats | Grind raw heartbeats |
+| --- | ---: | ---: | ---: | ---: |
+| Parity clash | 2 | 13,402 | 66,030 | 44,409 |
+| Negative modulus and residue | 6 | 14,134 | Open | 44,115 |
+| Large shared factor | 500,001 | 13,387 | 65,987 | 44,400 |
+| Nonlinear center | 7 | 13,864 | 66,419 | 53,268 |
+| Later contradictory pair | 3 | 13,528 | 172,905 | 54,331 |
+| Zero modulus | 8 | 13,675 | 52,383 | 43,913 |
+
+The tactic and Grind closed all six supported goals. Omega closed five. The specialized proof used about 68–75% fewer tactic heartbeats than Grind on the shared successes. The late clash checked two same-center pairs and excluded the unrelated center from arithmetic screening. It rejected the compatible mixed-context control. On the equality-transport case it left the goal open until substituting the equality, while both general tactics closed the original. This is a narrow constructed pilot. It does not establish wider coverage or an advantage for goals outside the matched hypothesis form.
+
+**Verification.** Run `lake build` followed by `lake env lean -j 1 -t 0 -DwarningAsError=true ATPResearch/Benchmark/IntCongruenceCases.lean`. The full build passed. Two runs agreed on outcomes, gcd witnesses, and all specialized heartbeat counts. The six tactic proofs used only `propext` and `Quot.sound`. The large-gcd and negative-modulus cases also replayed as standalone certificates at 19,999 and 23,599 bytes.
+
+**Disposition.** Advance to Phase 4. Freeze the current divisibility-form tactic and test independently sourced congruence systems, including compatible systems with checked witnesses. Compare with the two general tactics under the same budget. Use an explicit remainder-to-divisibility conversion as a separate arm so the cost and coverage effect of extending the front end are visible.
+
+## Phase 4 · Screen remainder equations for congruence conflicts
+
+**Hypothesis.** Convert remainder equations into divisibility evidence only for a selected conflicting pair. This should extend coverage to ordinary remainder notation without paying to elaborate a conversion for every local hypothesis. The existing divisibility entry point remains available. Both routes share the pair scan and gcd certificate. The new tactic also accepts the equality with the remainder expression on the right.
+
+**Protocol.** Take the incompatible mod-10/mod-8 example from NPTEL as a matched divisibility and remainder pair. Change the final residue of its compatible three-modulus example from 11 to 10, and change the second residue in Carnegie Mellon's Exercise 3.3.46 from 15 to 14. The perturbations and mixed Lean encodings are constructed. Check the source systems with witnesses 33, 146, and 15 respectively. Include a single out-of-range remainder equation as a boundary. Measure the candidates and general tactics from the same goal state under a 200,000-heartbeat budget. [NPTEL lecture](https://archive.nptel.ac.in/content/storage2/courses/111103020/module2_lec4.pdf) · [Carnegie Mellon exercise](https://www.math.cmu.edu/~cnewstea/teaching/old/teaching/15-151-N17/infdesc.pdf#page=160) · [Transfer fixture](../ATPResearch/Benchmark/IntCongruenceTransfer.lean)
+
+| Goal | Divisibility-only | Remainder-aware | Omega | Grind |
+| --- | ---: | ---: | ---: | ---: |
+| Lecture pair, divisibility | 14,179 | 13,361 | 66,144 | 44,696 |
+| Same pair, remainder | Open | 15,140 | 65,527 | 95,004 |
+| Perturbed lecture system, mixed and reversed | Open | 15,819 | 116,510 | 103,333 |
+| Perturbed exercise, mixed | Open | 13,939 | 66,021 | 75,428 |
+| Single out-of-range remainder | Open | Open | 43,613 | 55,067 |
+
+The successful probe counts are raw heartbeats from the first run. The new tactic closed three additional goals over the divisibility-only route. It used about 81–86% fewer raw heartbeats than Grind on those three, which both general tactics also closed. The two encodings of the lecture pair used the same gcd witness, and the remainder form added about 1,800 raw heartbeats within the remainder-aware tactic. The compatible control was rejected. The out-of-range equation has no valid solution, but the pair checker requires two congruences and does not use the range of a Euclidean remainder.
+
+**Verification.** The full build and Phase 3 controls passed. Run `lake build ATPResearch.Benchmark.IntCongruenceCases` and `lake env lean -j 1 -t 0 -DwarningAsError=true ATPResearch/Benchmark/IntCongruenceTransfer.lean`. Two runs agreed on outcomes, gcd witnesses, and specialized heartbeat counts. All four candidate theorems passed the axiom audit, and the mixed, reversed triple independently replayed as a 24,928-byte certificate.
+
+**Review after experiment one.** Retain the remainder-aware method. The next bounded experiment should test whether a cheap single-equation remainder-range check closes the observed boundary without materially slowing compatible or conflicting in-range systems. Keep the pairwise gcd rule and witness path fixed while comparing range-enabled and range-disabled variants. Keep general equality transport as a separate hypothesis.
+
+## Phase 4 · Reject impossible integer remainder ranges
+
+**Hypothesis.** A cheap range scan can catch impossible single equations while preserving the gcd path and adding little cost on in-range systems. With nonzero integer modulus `m`, Lean's Euclidean remainder lies between zero inclusive and `|m|` exclusive. The new tactic checks literal moduli and residues before the pair scan. On a violation it checks that the modulus is nonzero and that the residue is outside the range, then applies the library's `Int.emod_eq_iff`. Modulus zero skips this rule and still participates in the existing gcd route. Both variants use the same conversion and gcd certificate. [Implementation](../ATPResearch/Search/IntCongruence.lean) · [Fixture](../ATPResearch/Benchmark/IntCongruenceRangeCases.lean)
+
+**Protocol.** Test an upper-bound equality, a negative residue in a reversed equation, and a residue above the absolute value of a negative modulus. Retain an in-range conflict, a zero-modulus pair conflict, a compatible in-range system, and a valid negative remainder at modulus zero. The two compatible controls have concrete witnesses checked in Lean. Measure pair-only and range-enabled variants from the same proof state under a 200,000-heartbeat budget. Run both probe orders to control for cache reuse. Compare the first position in each order, because running a probe second substantially lowered measured work even after proof-state restoration.
+
+| Goal | Pair-only first raw heartbeats | Range-enabled first raw heartbeats |
+| --- | ---: | ---: |
+| Remainder equal to positive modulus | Open (662) | 22,315 |
+| Negative residue | Open (1,209) | 21,280 |
+| Residue above absolute value of negative modulus | Open (665) | 21,984 |
+| In-range pair conflict | 16,237 | 16,255 |
+| Zero-modulus pair conflict | 14,813 | 14,831 |
+| Compatible in-range system | Open (2,094) | Open (2,135) |
+| Valid negative remainder at modulus zero | Open (652) | Open (671) |
+
+The range check closed all three single-equation contradictions. Grind closed all three, and Omega left the negative-modulus case open. Both specialized variants kept the same witnesses on the pair conflicts. In both probe orders the incremental range cost was 18 raw heartbeats on each conflict, 41 on the compatible system, and 19 on the valid zero-modulus case. These are small constructed systems. The measured overhead describes this fixture and does not bound cost in larger local contexts.
+
+**Verification.** The full build passed. Run `lake build ATPResearch.Benchmark.IntCongruenceCases` and `lake env lean -j 1 -t 0 -DwarningAsError=true ATPResearch/Benchmark/IntCongruenceRangeCases.lean`. Repeat with `-Datp.rangeFirst=true` to reverse the two specialized probes. Both orders agreed on proof outcomes. The five scored proofs used only `propext` and `Quot.sound`, and the negative-modulus proof independently replayed as a 26,490-byte certificate. The tactic digest is `49319bf7845ee24e62e123fbe6f351c0580e2281bc968bfc8ed4e46706b3dc06` and the fixture digest is `64b802c25de75d85ce2bc8189dfdd0239489945cad0e4feefbb8000383392eb2`.
+
+**Review after experiment two.** Run one final Phase 4 experiment on local equalities between congruence centers. Keep the direct gcd fast path. On a miss, compare syntactic matching with a bounded equality search that transports a selected congruence to a shared center. Include a chained equality, an irrelevant equality, and compatible controls to see whether the gain justifies the additional search. Then reassess the thread for Phase 5.
+
+## Phase 4 · Transport congruences across local equalities
+
+**Hypothesis.** A short equality path can connect congruences that qualify for the gcd test but have syntactically different centers. Keep direct range and gcd matching first. On a miss, screen arithmetic incompatibility before searching for a path. Build a graph from local integer equalities, include both orientations with their proofs, and search breadth-first in declaration order up to four equality steps. Transport one divisibility proof along the checked path and reuse the gcd certificate. [Tactic](../ATPResearch/Search/IntCongruence.lean) · [Fixture](../ATPResearch/Benchmark/IntCongruenceTransportCases.lean)
+
+**Protocol.** Test a direct conflict, a nonlinear center linked to a local alias, a three-link path with a reversed equality and an irrelevant equality, and a true boundary requiring five links. Keep two satisfiable controls, one with disconnected centers and one where equal centers carry compatible residues. Compare direct and transport-enabled tactics in both probe orders under a shared 200,000-heartbeat limit. Use each tactic's first-position measurement to limit the cache effect observed in the previous experiment.
+
+| Goal | Direct first raw heartbeats | Transport-enabled first raw heartbeats |
+| --- | ---: | ---: |
+| Direct conflict | 14,299 | 14,720 |
+| Nonlinear alias | Open (786) | 19,077 |
+| Three-link path | Open (855) | 22,236 |
+| Five-link path | Open (1,593) | Open (10,102) |
+| Disconnected centers | Open (819) | Open (2,947) |
+| Compatible linked centers | Open (749) | Open (3,229) |
+
+Both probe orders agreed on closure. Transport recovered the alias and the chain, at roughly 72% fewer raw heartbeats than Omega on both. Omega and Grind also closed the five-link goal. The direct control added 421 raw heartbeats, about 3%. The two satisfiable controls remained open, at an additional roughly 2,100–2,500 raw heartbeats. The depth-limit miss cost another 8,509. These are constructed goals and demonstrate transfer across explicit equalities in the supported encoding. The tactic compares whole center expressions and does not search for congruence under function application or derive additional linear equalities.
+
+**Verification.** The full build and original congruence controls passed. Reproduce with `lake build ATPResearch.Benchmark.IntCongruenceCases` followed by `lake env lean -j 1 -t 0 -DwarningAsError=true ATPResearch/Benchmark/IntCongruenceTransportCases.lean`. Add `-Datp.transportFirst=true` for reverse probe order. The three specialized proofs used only `propext` and `Quot.sound`. The equality chain independently replayed as a 25,349-byte certificate. The tactic digest is `e2ca55cd78f04786a6b3c917ebf2641616ff6198478a44bb2c576f89cb9b13f9` and the fixture digest is `8b95f658395d6cf31aaf9a85cca13a7c3e476d9ecc864066e84baebe12d75f6d`.
+
+**Review after experiment three.** Close the bounded Phase 4 round. Retain the range-aware and equality-transport tactics as opt-in methods. Move to Phase 5 to prove the scope of the pairwise gcd criterion, the soundness of equality transport, and the behavior of zero moduli and out-of-range remainders. Bound the separate costs of scanning pairs and searching equality paths. Defer stronger center normalization until an independently sourced workload shows recurring misses attributable to it.
+
+## Phase 5 · Soundness and completeness of congruence screening
+
+**Frozen scope.** The tactic digest is `e2ca55cd78f04786a6b3c917ebf2641616ff6198478a44bb2c576f89cb9b13f9` and the equality-transport fixture digest is `8b95f658395d6cf31aaf9a85cca13a7c3e476d9ecc864066e84baebe12d75f6d`. The new reference module proves the arithmetic and equality facts used in the retained rule. The tactic and budgets are frozen. [Lean model](../ATPResearch/Theory/IntCongruence.lean) · [Tactic](../ATPResearch/Search/IntCongruence.lean)
+
+### Exactly when a pair conflicts
+
+Lean proves that `m ∣ x − a` and `n ∣ x − b` have a common integer solution exactly when `gcd(m,n) ∣ b − a`. Necessity follows by subtracting the two differences after passing to the gcd. For sufficiency, the Lean proof constructs signed Bézout coefficients `u,v` using Euclidean recursion on the second operand's absolute value. If `b − a = gcd(m,n) · k`, the witness is `a + m · (u · k)`. Its differences from `a` and `b` are multiples of `m` and `n` respectively. The proof covers negative and zero moduli. Lean also proves that the actual nonzero-remainder test is equivalent to incompatibility, including when the gcd is zero. [Pair criterion and witness](../ATPResearch/Theory/IntCongruence.lean#L35)
+
+For a finite system on one shared integer center with nonzero moduli, the generalized Chinese remainder theorem extends pairwise compatibility to simultaneous compatibility. Divisibility by a negative modulus is equivalent to divisibility by its absolute value. The many-modulus nonzero result is taken from the cited theorem. The reference model separately verifies the finite-system case with a zero modulus: a constraint `0 ∣ x − a` fixes the value to `a`, and compatibility of every other constraint with it suffices. A separate Lean check exercises a signed modulus paired with zero and an inconsistent pair with both moduli zero. [Generalized CRT, Theorem 2.14](https://archive.nptel.ac.in/content/storage2/courses/111103020/module2_lec4.pdf) · [Zero-modulus theorem](../ATPResearch/Theory/IntCongruence.lean#L58)
+
+For `m ≠ 0`, Lean checks that the remainder equation `x % m = a` is equivalent to the conjunction of `0 ≤ a`, `a < |m|`, and `m ∣ x − a`. For `m = 0` it is equivalent to `x = a`. The range check and pair screening thus preserve the mathematical constraints of a fully recognized system. Nonliteral moduli or residues, unrecognized forms, and relationships involving distinct centers beyond supported equality paths fall outside this coverage. A compatible extracted subsystem may still be part of an inconsistent larger context. The tactic returns contradictions when found and leaves other goals open. [Remainder theorems](../ATPResearch/Theory/IntCongruence.lean#L73)
+
+### Equality paths and cost
+
+Lean proves that composing a path of checked integer equalities gives equality of its endpoints and transports a divisibility proof across that equality. The executable starts with the source, explores both directions in declaration order, and marks a vertex when enqueued. By inspection of that breadth-first loop it searches the extracted graph for paths of at most four edges. Its coverage depends on recognizing both congruences, finding their syntactic centers in the graph, and completing within Lean's budget. The proof of transport is independent of the path limit. The theory does not certify the elaborator's queue implementation or extend the graph to equalities under function application. [Equality transport](../ATPResearch/Theory/IntCongruence.lean#L83)
+
+With `n` decoded hypotheses, direct screening compares at most `n(n−1)/2` pairs and performs gcd arithmetic only for pairs that match the center. The range scan makes at most one constant-count set of literal comparisons per recognized remainder equation. After the fast path misses, transport may perform arithmetic on all pairs but only searches for equality paths for arithmetically conflicting pairs. With `q` extracted equalities and `V₄` expanded vertices in a bounded search, that search scans at most `2q V₄` directed edges. Here `V₄ ≤ 2q + 1`, since a search can reach only the source and endpoints in the graph. The fallback repeats the search for each conflicting pair. This yields `O(n² q(q+1))` edge examinations in the worst case, apart from scans to find congruences and the cost of arithmetic, expression equality, elaboration, and proof checking. The retained proof uses at most four equality steps per transported certificate. Phase 4 observed about 3% overhead on the direct control and greater work on misses. Those are measured examples under a shared budget, with no universal runtime saving implied.
+
+**Verification.** The full build and all congruence fixtures passed. The reference module passed Lean trust level zero with warnings treated as errors. Its nine public theorems passed an axiom audit with dependencies limited to `propext` and `Quot.sound`. The reference model digest is `1f08f38865e8ef81cbfa857be488358028b1a217790a582bdac4e7a3effacff9`.
+
+**Disposition.** Retain the congruence tactics as opt-in. Return for bounded integration when independently sourced ATP problems show recurring congruence contradictions and support measuring extra cost on unsupported, compatible, and open goals. Park stronger normalization until traces identify a repeated equality or encoding gap. For the next Phase 3 cycle, investigate explicit matching and obstruction certificates for finite bipartite graphs. Compare deterministic augmenting-path search against a direct finite-assignment baseline, checking both successful matchings and deficient subsets in Lean.
+
+## CLI follow-up · Look up imported proofs of a disjunct
+
+An imported theorem can be an exact match for one branch while ordinary CLI search only returns a conditional proof. The CLI now includes `disjunction-library` after reflexivity and decidability. After introductions it recognizes an outer disjunction and tries Lean's library search on the left branch, then the right. For each branch the cap is 25,000 Lean heartbeats or one quarter of the remaining global budget, whichever is smaller. Each failed or resource-limited attempt restores the branch state. The resulting proof uses the ordinary standalone certificate replay. Users can select the lookup explicitly with `--solver disjunction-library`. [Tactic](../ATPResearch/Search/Playground.lean) · [CLI](../atp.py)
+
+The regression module contains an untagged theorem of an irreducible proposition. The default CLI found the theorem on the left, and explicit solver selection found it on the right after the left failed. Both certificates independently replayed. The regression uses an imported local Lean module. It establishes that theorem lookup is wired into the CLI and leaves Mathlib-scale recall and indexing costs for a separate benchmark. [CLI tests](../benchmarks/test_playground.py)
+
+## CLI follow-up · Measure disjunct lookup on a pinned Mathlib slice
+
+**Protocol.** Use Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, with its matching Lean, Batteries, and Aesop revisions. Scope imports to the module for each family. Test exact matches for arbitrarily large primes, distributivity of set intersection over union, and irrationality of square root two. Place the matching theorem on the left for primes and on the right for the other two. Each family also has a false near match checked by a separate Lean oracle. Run the CLI's forward search under the former portfolio, the current portfolio, and disjunct lookup alone. Each arm uses 200,000 Lean heartbeats and the usual 3,072 MB Lean memory cap. The 90-second process timeout allows for the initial import load. The oracle is separate from the proof search and every success must replay. [Benchmark](../benchmarks/mathlib_disjunctions.py) · [Reproduction](../benchmarks/README.md#imported-theorem-lookup-on-mathlib-disjunctions) · [Pinned Mathlib release](https://github.com/leanprover-community/mathlib4/releases/tag/v4.36.0)
+
+| Goal | Former portfolio | Current portfolio | Lookup alone |
+| --- | --- | --- | --- |
+| Prime lower bound, exact left | Open (0.894 s) | Verified (3.656 s) | Verified (3.272 s) |
+| Set distributivity, exact right | Verified by Grind (0.036 s) | Verified (3.148 s) | Verified (3.106 s) |
+| Irrational square root, exact right | Open (0.255 s) | Memory error | Memory error |
+| Prime upper bound, false | Open (0.179 s) | Open (3.898 s) | Open (3.722 s) |
+| Set intersection variant, false | Open (0.286 s) | Open (3.594 s) | Open (3.247 s) |
+| Irrational square roots of zero and one, false | Open (0.107 s) | Memory error | Memory error |
+
+Times are the tactic-stage times from one run per arm. Lookup was the winning tactic for both verified current-portfolio goals. The prime certificate contains `Nat.exists_infinite_primes`. The set certificate contains `Set.inter_union_distrib_left` and is 5,954 bytes, compared with 567,257 bytes for Grind, about 99% smaller. The current ordering spends several seconds on lookup before reaching Grind on the set goal. The two completed near misses added about 3.3–3.7 seconds of tactic time, and no false goal received proof credit.
+
+The irrationality module loaded and both oracle propositions checked. Both arms that invoke lookup then hit Lean's configured memory ceiling during tactic execution. The former portfolio exited normally with an open goal on both. The per-branch heartbeat caps therefore do not contain all resource failures of library lookup. An abort at this stage prevents later tactics in the same process from trying the goal. The result is scoped to the three imported modules and one measured run per arm. It establishes a useful recovered theorem, a proof-size tradeoff, and a resource failure worth addressing before broadening the feature. [Raw results](../results/mathlib-disjunctions-v4.36.0.jsonl)
+
+**Verification.** Lean checked all six oracle labels and independently replayed all five successful certificates. The pinned dependencies built successfully. The harness digest is `38b9cfd617f851229ad7bb0300e08f8a7a4de7d008ca8eff40ec6ff55dcda609`.
+
+**Next experiment.** Keep this research direction and isolate the lookup so a memory failure cannot abort ordinary search. Compare current ordering against lookup invoked after cheaper tactics, using this suite as a regression and a separate family for transfer. Measure coverage, open-goal cost, and certificate size to decide whether the saved proof work warrants early lookup.

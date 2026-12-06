@@ -1184,3 +1184,22 @@ python3 benchmarks/run.py --suite algebra-countermodel --verify \
   > results/algebra-countermodel-phase4-controls.jsonl
 python3 benchmarks/summarize.py results/algebra-countermodel-phase4-*.jsonl
 ```
+
+## Imported theorem lookup on Mathlib disjunctions
+
+Use a separate Mathlib checkout at tag `v4.36.0`. The benchmark checks its exact revision and uses only the modules needed by each theorem family. Mathlib and the ATP use the same pinned Lean, Aesop, and Batteries revisions. Build the full Batteries and Aesop libraries in the ATP workspace so Lake's local dependency paths contain the modules required by Mathlib.
+
+In the Mathlib checkout, prepare the scoped build cache.
+
+```sh
+lake exe cache get Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.Set.Basic Mathlib.NumberTheory.Real.Irrational
+```
+
+From the ATP repository, with the pinned Lean binaries on the path, run:
+
+```sh
+lake build ATPResearch Batteries Aesop
+python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90
+```
+
+The harness checks a Lean oracle proof for each case before scoring. It uses the CLI's forward search and certificate replay with the former portfolio, the current portfolio, and disjunct lookup alone. The three arms share the 200,000-heartbeat limit and the same imports for a given case. Each row reports tactic heartbeats, process timing, solver identity, and replay status where available. Repeat `--case` to run a subset. The proof and refutation oracles are elaborated in separate processes and are unavailable to the search.

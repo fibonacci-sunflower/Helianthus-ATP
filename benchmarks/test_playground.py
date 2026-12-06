@@ -117,6 +117,24 @@ class PlaygroundTest(unittest.TestCase):
             self.replay_source(positive)
             self.replay_source(negative)
 
+    def test_library_lookup_reuses_untagged_theorem_on_either_disjunct(self):
+        module = "ATPResearch.Benchmark.LibraryLookupCases"
+        namespace = "ATPResearch.LibraryLookupCases"
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "proofs"
+            cases = (
+                (f"{namespace}.Known ∨ {namespace}.Other", ()),
+                (f"{namespace}.Other ∨ {namespace}.Known", ("--solver", "disjunction-library")),
+            )
+            for statement, options in cases:
+                with self.subTest(statement=statement):
+                    report = self.search(output, "--import", module, "--statement", statement,
+                                         *options, exit_code=0)
+                    found = report["statement_search"]
+                    self.assertEqual(report["result"], "proved")
+                    self.assertEqual(found["solver"], "disjunction-library")
+                    self.replay(found, output)
+
     def test_second_pass_can_finish_the_original_proof(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"

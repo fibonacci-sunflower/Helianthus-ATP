@@ -34,7 +34,8 @@ ACCUMULATOR_REFUTERS = {
     "accumulator-counterexample-depth-two": "equations_refute_accumulator_depth_two",
 }
 TACTICS.update(ACCUMULATOR_REFUTERS)
-PORTFOLIO = ("rfl", "decide", "induct-auto-periodic-table", "horn-demand", "omega", "grind", "aesop")
+TACTICS["disjunction-library"] = "atp_disjunction_library"
+PORTFOLIO = ("rfl", "decide", "disjunction-library", "induct-auto-periodic-table", "horn-demand", "omega", "grind", "aesop")
 LEAN = ["lake", "env", "lean", "-t", "0", "-j", "1", "-M", str(LEAN_MEMORY_MB)]
 SIMPLIFY = "simp_all (config := { failIfUnchanged := false })"
 PARTIAL_TACTICS = (

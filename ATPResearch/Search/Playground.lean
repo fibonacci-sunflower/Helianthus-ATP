@@ -1,4 +1,5 @@
 import Lean
+import Lean.Meta.Tactic.LibrarySearch
 
 open Lean Meta Elab Tactic
 
@@ -51,6 +52,42 @@ elab "atp_counterexample " largest:num : tactic => withMainContext do
     let shown ← arguments.mapM fun argument => do return (← ppExpr argument).pretty
     logInfo m!"atp_search_witness {(toJson shown).compress}"
   replaceMainGoal []
+
+private def lookupDisjunct (goal : MVarId) (rule : Name) : MetaM Bool := do
+  let context ← readThe Core.Context
+  let start ← IO.getNumHeartbeats
+  let cap := 25_000 * 1000
+  let limit := if context.maxHeartbeats == 0 then cap else
+    min cap ((context.maxHeartbeats - (start - context.initHeartbeats)) / 4)
+  if limit == 0 then return false
+  let saved ← saveState
+  let found ← tryCatchRuntimeEx
+    (withTheReader Core.Context (fun c => { c with initHeartbeats := start, maxHeartbeats := limit }) do
+      let result ← observing? do
+        let [branch] ← goal.apply (mkConst rule)
+          | throwError "expected one disjunct goal"
+        let (_, branch) ← branch.intros
+        unless (← LibrarySearch.librarySearch branch).isNone do
+          throwError "no imported theorem closed this disjunct"
+        let proof ← instantiateMVars (mkMVar goal)
+        unless !proof.hasMVar && !proof.hasSorry do
+          throwError "incomplete disjunction proof"
+      return result.isSome && (← IO.getNumHeartbeats) - start ≤ limit)
+    (fun error => if error.isMaxHeartbeat || error.isMaxRecDepth then pure false else throw error)
+  unless found do saved.restore
+  return found
+
+/-- Try imported theorem lookup on each side of an outer disjunction. -/
+elab "atp_disjunction_library" : tactic => withMainContext do
+  let (_, goal) ← (← getMainGoal).intros
+  goal.withContext do
+    unless (← whnf (← goal.getType)).isAppOfArity ``Or 2 do
+      throwError "expected a disjunction"
+    for rule in [``Or.inl, ``Or.inr] do
+      if ← lookupDisjunct goal rule then
+        replaceMainGoal []
+        return
+    throwError "bounded library lookup did not close either disjunct"
 
 /-- Report a tactic only after it closes every goal in the attempt. -/
 elab "atp_attempt " solver:str " => " body:tacticSeq : tactic => do
