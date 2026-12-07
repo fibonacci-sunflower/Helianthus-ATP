@@ -1,5 +1,6 @@
 import ATPResearch.Benchmark.Export
 import ATPResearch.Search.Induction
+import ATPResearch.Search.ResidueObligation
 
 open Lean Meta Elab Tactic
 
@@ -44,11 +45,18 @@ private def immediatelyFalse (proposition : Expr) : MetaM Bool := do
     let decision ← mkDecide proposition
     isDefEq decision (mkConst `Bool.false)).getD false
 
-private def conditionProof (root : Expr) (target : Expr) (goals : List MVarId) : MetaM Candidate := do
+private def conditionProof (root : Expr) (target : Expr) (goals : List MVarId)
+    (discharge : Bool) : MetaM Candidate := do
   if goals.isEmpty then
     return { type := target, value := ← instantiateMVars root }
   if goals.length > 8 then throwError "too many unfinished branches"
   let pending ← goals.eraseDups.toArray.mapM fun goal => goal.revertAll
+  let pending ← if discharge then
+      pending.filterM fun goal => do
+        return (← observing? (ATPResearch.ResidueObligation.discharge goal)).isNone
+    else pure pending
+  if pending.isEmpty then
+    return { type := target, value := ← instantiateMVars root }
   let obligations ← pending.mapM fun goal => do
     let proposition ← instantiateMVars (← goal.getType)
     if proposition.hasFVar || proposition.hasMVar || !(← isProp proposition) then
@@ -70,15 +78,16 @@ private def conditionProof (root : Expr) (target : Expr) (goals : List MVarId) :
   return { type := ← mkArrow condition target, value, obligations, condition := some condition }
 
 open Lean.Elab.Command in
-elab "#atp_condition " result:ident file:str method:str " via " body:tacticSeq : command => do
+elab "#atp_condition " result:ident file:str method:str residues:("residues")?
+    feasibility:("feasibility")? " via " body:tacticSeq : command => do
   let .defnInfo target ← liftCoreM <| getConstInfo `atp_target
     | throwError "expected atp_target"
   let started ← IO.monoNanosNow
-  let some (candidate, condition, obligations, nodes) ← liftTermElabM
+  let some (candidate, condition, obligations, nodes, screen) ← liftTermElabM
     (tryCatchRuntimeEx (observing? do
       let root ← mkFreshExprSyntheticOpaqueMVar (← whnf target.value)
       let goals ← Tactic.run root.mvarId! (withRecover false (evalTactic body))
-      let candidate ← conditionProof root target.value goals
+      let candidate ← conditionProof root target.value goals residues.isSome
       if candidate.value.hasMVar || candidate.value.hasFVar || candidate.value.hasLooseBVars then
         throwError "the proof contains unresolved variables"
       let (condition, obligations) ← withOptions (fun options => options.setBool `pp.fullNames true) do
@@ -86,7 +95,10 @@ elab "#atp_condition " result:ident file:str method:str " via " body:tacticSeq :
         let obligations ← candidate.obligations.mapM fun p => do return (← ppExpr p).pretty
         return (condition, obligations)
       let nodes := candidate.obligations.foldl (fun total p => total + p.sizeWithoutSharing) 0
-      return (candidate, condition, obligations, nodes))
+      let screen ← if feasibility.isSome then
+        candidate.condition.mapM fun p => return (← ATPResearch.ResidueObligation.screen p).label
+        else pure none
+      return (candidate, condition, obligations, nodes, screen))
       (fun error => if error.isMaxHeartbeat || error.isMaxRecDepth then pure none else throw error))
     | return
   liftCoreM <| addDecl (.thmDecl {
@@ -95,7 +107,7 @@ elab "#atp_condition " result:ident file:str method:str " via " body:tacticSeq :
   elabCommand (← `(command| #atp_export $result $file))
   let summary := Json.mkObj [
     ("method", toJson method.getString), ("file", toJson file.getString),
-    ("condition", toJson condition), ("obligations", toJson obligations),
+    ("condition", toJson condition), ("obligations", toJson obligations), ("residue_feasibility", toJson screen),
     ("obligation_nodes", toJson nodes), ("tactic_ns", toJson ((← IO.monoNanosNow) - started))
   ]
   logInfo m!"atp_partial {summary.compress}"

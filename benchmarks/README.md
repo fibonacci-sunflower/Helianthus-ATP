@@ -1202,6 +1202,36 @@ lake build ATPResearch Batteries Aesop
 python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90
 ```
 
-The harness checks a Lean oracle proof for each case before scoring. It uses the CLI's forward search and certificate replay with the former portfolio, the current late-lookup portfolio, an early-isolated lookup portfolio, and two lookup-only arms. The arms share the 200,000-heartbeat limit and the same imports for a given case. Each row reports tactic heartbeats, process timing, solver identity, and replay status where available. Repeat `--case` to run a subset or `--mode` to select arms. The proof and refutation oracles are elaborated in separate processes and are unavailable to the search.
+The harness checks a Lean oracle proof for each case before scoring. It uses the CLI's forward search and certificate replay with the former portfolio, the historical late general-lookup portfolio, an early-isolated lookup portfolio, and two lookup-only arms. The arms share the 200,000-heartbeat limit and the same imports for a given case. Each row reports tactic heartbeats, process timing, solver identity, and replay status where available. Repeat `--case` to run a subset or `--mode` to select arms. The proof and refutation oracles are elaborated in separate processes and are unavailable to the search.
 
 Compare the general library lookup with the direct theorem scan by passing `--mode lookup-only --mode direct-only --measure-rss`. GNU Time reports the largest peak RSS among the forward search workers for each case, including import startup. The independent certificate replay and oracle checks are timed separately.
+
+For a full CLI comparison, pass `--full-cli --mode current --mode direct-first --measure-rss`. This includes statement preparation, both polarities, and conditional recovery. The output includes wall time through replay, final verdicts, and any verified conditions. The peak RSS measurement covers preparation and search workers. Certificate replay has separate timing and runs outside that RSS measurement.
+
+Add `--mode gated-direct-first` to measure the production lookup schedule. Each polarity records any observed shape and the number of lookup workers skipped.
+
+The integration holdout compares the historical ungated general schedule (`current`), gated general lookup (`gated-general`), and gated direct-first. It includes seven new full-CLI cases and two earlier controls. Passing `--repeat 2` rotates the arm order.
+
+```sh
+python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90 \
+  --full-cli --measure-rss --holdout --repeat 2 \
+  --mode current --mode gated-general --mode gated-direct-first
+```
+
+Compare the Phase 3 set refuter with the default portfolio by using `--full-cli --mode gated-direct-first --mode set-refute`. Use `--case` to select the image identities and inclusions, including `image-wrong-connective`, `image-inter-reversed`, and `image-nested-wrong-connective`. The candidate runs the experimental set counterexample tactic before the usual solvers.
+
+Compare function palettes with `--full-cli --mode set-refute --mode set-refute-swap`. The cases `image-square-idempotent`, `image-square-intersection-inclusion`, `image-square-union`, and `image-cube-vs-first` test new nested-image goals with a true control and a three-point control.
+
+Compare carrier sizes with `--full-cli --mode set-refute-swap --mode set-refute-three`. The latter spends the remaining shared budget on three points. Use `--case` to select the original cycle control `image-cube-vs-first`, the fresh collision control `image-collapse-after-two`, and the four-point control `image-eighth-vs-second`.
+
+Compare certificate construction with `--full-cli --mode set-refute-three --mode set-refute-direct`. Both arms use the same model search and bounds. Use each report's witness, assignment index, carrier, and distinguishing element to check that the arms selected the same model before comparing certificate bytes and independent verification time.
+
+Compare the default portfolio with the opt-in set-refutation gate using `--full-cli --mode gated-direct-first --mode gated-set-refute`. The sourced controls include `image-inter-unconditional` and `image-difference-unconditional`.
+
+## Residue discharge for conditional results
+
+Run `python3 -m benchmarks.residue_obligations` after `lake build` to compare the same reflexivity-limited CLI search with and without `--discharge-residues`. The suite includes universal goals, existential witnesses missed by primary sampling, a condition with no witness, and goals beyond the configured modulus cap. Repeat `--case` to select cases. The JSON Lines output reports the final verdict and any verified conditions.
+
+Pass `--alternative` to compare single-condition residue discharge with `--residue-alternative`. The ranking cases `rank-negated-universal`, `rank-empty-existential`, and `rank-cube-witness` exercise lower-ranked conditional refutations.
+
+Pass `--feasibility` to compare the backup policy with and without `--residue-feasibility`. Each row reports how many search and independent verification workers were invoked.

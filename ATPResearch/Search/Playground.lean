@@ -128,11 +128,15 @@ private def lookupDisjunct (solve : MVarId → MetaM Unit) (goal : MVarId) (rule
   unless found do saved.restore
   return found
 
-private def disjunctionLookup (solve : MVarId → MetaM Unit) : TacticM Unit := withMainContext do
-  let (_, goal) ← (← getMainGoal).intros
+private def disjunctionTarget (goal : MVarId) : MetaM (MVarId × Bool) := do
+  let (_, goal) ← goal.intros
   goal.withContext do
-    unless (← whnf (← goal.getType)).isAppOfArity ``Or 2 do
-      throwError "expected a disjunction"
+    return (goal, (← whnf (← goal.getType)).isAppOfArity ``Or 2)
+
+private def disjunctionLookup (solve : MVarId → MetaM Unit) : TacticM Unit := withMainContext do
+  let (goal, isDisjunction) ← disjunctionTarget (← getMainGoal)
+  goal.withContext do
+    unless isDisjunction do throwError "expected a disjunction"
     for rule in [``Or.inl, ``Or.inr] do
       if ← lookupDisjunct solve goal rule then
         replaceMainGoal []
@@ -151,13 +155,31 @@ elab "atp_attempt " solver:str " => " body:tacticSeq : tactic => do
   unless (← getUnsolvedGoals).isEmpty do throwError "the tactic left open goals"
   logInfo m!"atp_search_found {solver.getString}"
 
-elab "atp_try_search " body:tacticSeq : tactic => withMainContext do
+private def probeLookupShape : TacticM Unit := do
+  let context ← readThe Core.Context
+  let start ← IO.getNumHeartbeats
+  let cap := 1_000 * 1000
+  let limit := if context.maxHeartbeats == 0 then cap else
+    min cap (context.maxHeartbeats - (start - context.initHeartbeats))
+  if limit == 0 then return
+  let result ← tryCatchRuntimeEx
+    (withoutModifyingState <| observing? <|
+      withTheReader Core.Context (fun c => { c with initHeartbeats := start, maxHeartbeats := limit }) do
+        let (_, isDisjunction) ← disjunctionTarget (← getMainGoal)
+        pure isDisjunction)
+    (fun error => if error.isMaxHeartbeat || error.isMaxRecDepth then pure none else throw error)
+  if let some isDisjunction := result then
+    if (← IO.getNumHeartbeats) - start ≤ limit then
+      logInfo m!"atp_lookup_shape: {if isDisjunction then "disjunction" else "other"}"
+
+elab "atp_try_search " probe:("probe_lookup ")? body:tacticSeq : tactic => withMainContext do
   let goal ← getMainGoal
   let target ← goal.getType
   let exposed ← whnf target
   if target != exposed then
     replaceMainGoal [← goal.change exposed]
   if (← observing? (evalTactic body)).isNone then
+    if probe.isSome then probeLookupShape
     throwError "atp_search_exhausted"
 
 end ATPResearch.Playground

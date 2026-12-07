@@ -37,13 +37,23 @@ ACCUMULATOR_REFUTERS = {
 TACTICS.update(ACCUMULATOR_REFUTERS)
 TACTICS["disjunction-library"] = "atp_disjunction_library"
 TACTICS["disjunction-direct"] = "atp_disjunction_direct"
+TACTICS["set-counterexample"] = "atp_set_counterexample"
+TACTICS["set-counterexample-swap"] = "atp_set_counterexample_swap"
+TACTICS["set-counterexample-three"] = "atp_set_counterexample_three"
+TACTICS["set-counterexample-direct"] = "atp_set_counterexample_direct"
+SET_COUNTEREXAMPLE_SOLVERS = {
+    "set-counterexample", "set-counterexample-swap", "set-counterexample-three", "set-counterexample-direct",
+}
+SET_REFUTER_IMPORT = "ATPResearch.Search.SetCounterexample"
+GATED_SET_REFUTER = "gated-set-counterexample"
 LOOKUP_SOLVERS = {"disjunction-library", "disjunction-direct"}
 PORTFOLIO = (
     "rfl", "decide", "induct-auto-periodic-table", "horn-demand", "omega", "grind", "aesop",
-    "disjunction-library",
+    "disjunction-direct", "disjunction-library",
 )
 LEAN = ["lake", "env", "lean", "-t", "0", "-j", "1", "-M", str(LEAN_MEMORY_MB)]
 DEFAULT_TIMEOUT = 90
+DEFAULT_GATE_LOOKUP = True
 SIMPLIFY = "simp_all (config := { failIfUnchanged := false })"
 PARTIAL_TACTICS = (
     ("simplification", f"intros\n{SIMPLIFY}"),
@@ -87,15 +97,16 @@ def messages(output, severity=None):
                 yield message["data"]
 
 
-def search_source(case, certificate, args, solvers, heartbeats, *, sample):
+def search_source(case, certificate, args, solvers, heartbeats, *, sample, probe_lookup=False):
     tactics = [("counterexample", f"atp_counterexample {args.max_nat}")] if sample else []
-    tactics.extend((name, TACTICS[name]) for name in solvers)
+    tactics.extend((name, "atp_set_counterexample_gated" if name == GATED_SET_REFUTER else TACTICS[name])
+                   for name in solvers)
     lines = [
         goal_source(case, "Export").rstrip(),
         f"set_option maxHeartbeats {heartbeats} in",
         "theorem atp_search_proof : atp_target := by",
         "  atp_profile",
-        "    atp_try_search",
+        "    atp_try_search" + (" probe_lookup" if probe_lookup else ""),
         "      first",
     ]
     for name, tactic in tactics:
@@ -181,11 +192,14 @@ def save_proof(case, data, args):
     return saved
 
 
-def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolated):
+def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolated, probe_lookup=False):
     source = directory / "Search.lean"
     certificate = directory / "exported.json"
     certificate.unlink(missing_ok=True)
-    source.write_text(search_source(case, certificate, args, solvers, heartbeats, sample=sample), encoding="utf-8")
+    source.write_text(
+        search_source(case, certificate, args, solvers, heartbeats, sample=sample, probe_lookup=probe_lookup),
+        encoding="utf-8",
+    )
     code, output, elapsed = run_lean(source, args.timeout)
     result = {"search_seconds": elapsed}
     witness = None
@@ -203,6 +217,12 @@ def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolate
             result["route"] = message.removeprefix("atp_accumulator_refute_route: ")
         elif message.startswith("atp_joint_periodic_proof: "):
             result["periodic_proof"] = message.split()[1]
+        elif message in ("atp_lookup_shape: disjunction", "atp_lookup_shape: other"):
+            result["lookup_shape"] = message.rsplit(" ", 1)[1]
+        elif match := re.fullmatch(r"atp_set_counterexample: (\d+) (\d+) (\d+)", message):
+            result["set_counterexample"] = {
+                "assignments": int(match[1]), "element": int(match[2]), "carrier": int(match[3]),
+            }
     if code is None:
         return {**result, "status": "timeout"}
     if code != 0:
@@ -225,23 +245,33 @@ def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolate
     return {**result, "status": "verified", **save_proof(case, data, args)}
 
 
-def search(case, args, directory):
+def search(case, args, directory, *, prepend=()):
     stages = [(lookup is not None, list(names)) for lookup, names in
-              groupby(args.solver or PORTFOLIO, key=lambda name: name if name in LOOKUP_SOLVERS else None)]
+              groupby((*prepend, *(args.solver or PORTFOLIO)),
+                      key=lambda name: name if name in LOOKUP_SOLVERS else None)]
     if stages[0][0]:
         stages.insert(0, (False, []))
     remaining = args.heartbeats
     totals = {"search_seconds": 0.0}
     lookups = []
     status = "exhausted"
+    gate_lookup = getattr(args, "gate_lookup", DEFAULT_GATE_LOOKUP)
     for index, (isolated, solvers) in enumerate(stages):
+        if isolated and totals.get("lookup_shape") == "other":
+            totals["lookup_workers_skipped"] = totals.get("lookup_workers_skipped", 0) + 1
+            continue
         if remaining == 0:
             status = "resource_limit"
             break
         # An isolated worker that aborts may never report a heartbeat count.
         # Reserve only part of the budget so later requested tactics can still run.
         budget = min(50_000, max(1, remaining // 2)) if isolated else remaining
-        result = search_worker(case, args, directory, solvers, budget, sample=index == 0, isolated=isolated)
+        probe = gate_lookup and not isolated and any(stage[0] for stage in stages[index + 1:])
+        result = search_worker(
+            case, args, directory, solvers, budget, sample=index == 0, isolated=isolated, probe_lookup=probe,
+        )
+        if probe:
+            totals["lookup_shape"] = result.get("lookup_shape", "unknown") if result["status"] == "exhausted" else "unknown"
         for metric in ("search_seconds", "raw_heartbeats", "tactic_seconds"):
             if metric in result:
                 totals[metric] = totals.get(metric, 0) + result[metric]
@@ -257,12 +287,42 @@ def search(case, args, directory):
     return {**totals, "status": status, **({"lookup_attempts": lookups} if lookups else {})}
 
 
-def search_partial(case, args, directory):
+def residue_condition(condition):
+    return condition is not None and "%" in condition and ("∀" in condition or "∃" in condition)
+
+
+def verify_partial_candidate(case, candidate, timeout, directory, *, residues=False):
+    data = Path(candidate["file"]).read_bytes()
+    condition = candidate["condition"]
+    proof_case = case if condition is None else {
+        **case, "statement": f"(\n{condition}\n) → (\n{case['statement']}\n)",
+    }
+    if residues:
+        proof_case = {
+            **proof_case,
+            "imports": [*proof_case["imports"], "ATPResearch.Search.ResidueObligation"],
+        }
+    checked = verify(proof_case, data, timeout, directory)
+    if checked["status"] == "proved":
+        return ({
+            "condition": condition,
+            "obligations": candidate["obligations"],
+            "solver": candidate["method"],
+            "attempt_seconds": candidate["tactic_ns"] / 1e9,
+            "residue_feasibility": candidate.get("residue_feasibility"),
+            "verification": {**checked, "certificate_bytes": len(data)},
+        }, proof_case, data)
+    return None
+
+
+def search_partial(case, args, directory, *, discharge_method=None, retain_alternative=False, screen=False):
     directory.mkdir()
     tactics = list(PARTIAL_TACTICS)
     tactics.extend((
         f"refute instance {index}", f"atp_refute_at {index}\n{SIMPLIFY}",
     ) for index in range(min(args.max_nat, 1) + 1))
+    if discharge_method is not None:
+        tactics = [(method, tactic) for method, tactic in tactics if method == discharge_method]
     source = directory / "Partial.lean"
     preamble = goal_source({
         **case, "imports": [*case["imports"], "ATPResearch.Search.Partial"],
@@ -272,10 +332,11 @@ def search_partial(case, args, directory):
     for index, (method, tactic) in enumerate(tactics):
         certificate = directory / f"candidate-{index}.json"
         paths[str(certificate)] = index
+        options = " residues" if discharge_method is not None else " feasibility" if screen else ""
         lines.extend((
             f"set_option maxHeartbeats {min(args.heartbeats, 25_000)} in",
             f"#atp_condition atp_candidate_{index} {json.dumps(str(certificate), ensure_ascii=False)} "
-            f"{json.dumps(method)} via",
+            f"{json.dumps(method)}{options} via",
             *(f"  {line}" for line in tactic.splitlines()),
         ))
     source.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -291,39 +352,80 @@ def search_partial(case, args, directory):
         ),
     )
     replay_deadline = time.perf_counter() + args.timeout
-    for candidate in ranked:
+    for index, candidate in enumerate(ranked):
         remaining = replay_deadline - time.perf_counter()
         if remaining <= 0:
-            return elapsed, "verification_timeout", None
-        data = Path(candidate["file"]).read_bytes()
-        condition = candidate["condition"]
-        proof_case = case if condition is None else {
-            **case, "statement": f"(\n{condition}\n) → (\n{case['statement']}\n)",
-        }
-        checked = verify(proof_case, data, remaining, directory)
-        if checked["status"] == "proved":
-            finding = {
-                "condition": condition,
-                "obligations": candidate["obligations"],
-                "solver": candidate["method"],
-                "attempt_seconds": candidate["tactic_ns"] / 1e9,
-                "verification": {**checked, "certificate_bytes": len(data)},
-            }
-            return elapsed, "verified", (finding, proof_case, data)
+            return elapsed, "verification_timeout", None, None
+        found = verify_partial_candidate(case, candidate, remaining, directory,
+                                         residues=discharge_method is not None)
+        if found:
+            alternative = None
+            if retain_alternative and candidate["condition"] is not None:
+                for other in ranked[index + 1:]:
+                    if other["condition"] == candidate["condition"] or not residue_condition(other["condition"]):
+                        continue
+                    if screen and other.get("residue_feasibility") == "impossible":
+                        finding = found[0]
+                        finding["residue_alternatives_screened_out"] = finding.get("residue_alternatives_screened_out", 0) + 1
+                        continue
+                    alternative = other
+                    break
+            return elapsed, "verified", found, alternative
     if code is None:
-        return elapsed, "timeout", None
-    return elapsed, "no_verified_result", None
+        return elapsed, "timeout", None, None
+    return elapsed, "no_verified_result", None, None
+
+
+def try_residue_conditional(case, args, directory, side, method):
+    elapsed, status, found, _ = search_partial(case, args, directory, discharge_method=method)
+    side["residue_discharge_seconds"] = side.get("residue_discharge_seconds", 0) + elapsed
+    if found and found[0]["condition"] is None:
+        side["residue_discharge_status"] = "verified"
+        return found
+    side["residue_discharge_status"] = status if found is None else "still_conditional"
+    return None
 
 
 def recover_partial(cases, report, args, directory):
     findings = {}
+    alternatives = {}
+    screen = getattr(args, "residue_feasibility", False)
+    use_alternative = getattr(args, "residue_alternative", False) or screen
     for key, case in cases.items():
-        elapsed, status, found = search_partial(case, args, directory / key)
+        elapsed, status, found, alternative = search_partial(case, args, directory / key,
+                                                             retain_alternative=use_alternative, screen=screen)
         report[key]["partial_search_seconds"] = elapsed
         report[key]["partial_search_status"] = status
         if found:
             findings[key] = found
+        if alternative:
+            alternatives[key] = alternative
     completed = {key for key, (finding, _, _) in findings.items() if finding["condition"] is None}
+    if (getattr(args, "discharge_residues", False) or use_alternative) and not completed:
+        for key, (finding, _, _) in findings.items():
+            side = report[key]
+            found = None
+            if screen:
+                side["residue_feasibility"] = finding.get("residue_feasibility") or "unknown"
+                side["residue_alternatives_screened_out"] = finding.get("residue_alternatives_screened_out", 0)
+            if screen and side["residue_feasibility"] == "impossible":
+                side["residue_discharge_status"] = "screened_out"
+            elif residue_condition(finding["condition"]):
+                found = try_residue_conditional(
+                    cases[key], args, directory / (key + "-residue"), side, finding["solver"],
+                )
+            if not found and (alternative := alternatives.get(key)):
+                alternative_proof = verify_partial_candidate(cases[key], alternative, args.timeout, directory / key)
+                side["residue_alternative"] = {
+                    "solver": alternative["method"], "verified_condition": alternative_proof is not None,
+                }
+                if alternative_proof:
+                    found = try_residue_conditional(
+                        cases[key], args, directory / (key + "-residue-alternative"), side, alternative["method"],
+                    )
+            if found:
+                findings[key] = found
+                completed.add(key)
     for key, (finding, case, data) in findings.items():
         if completed and key not in completed:
             report[key]["partial_search_status"] = "conditional_superseded"
@@ -333,7 +435,7 @@ def recover_partial(cases, report, args, directory):
         if key in completed:
             side.update(
                 status="verified", solver=finding["solver"], verification=finding["verification"],
-                discovery="partial_search",
+                discovery="residue_discharge" if side.get("residue_discharge_status") == "verified" else "partial_search",
                 **saved,
             )
         else:
@@ -341,16 +443,25 @@ def recover_partial(cases, report, args, directory):
 
 
 def run(statement, args):
-    solver_imports = (
-        ("ATPResearch.Search.Equations",)
-        if ACCUMULATOR_REFUTERS.keys() & set(args.solver or ())
-        else ()
-    )
+    solver_imports = []
+    selected = set(args.solver or PORTFOLIO)
+    if ACCUMULATOR_REFUTERS.keys() & selected:
+        solver_imports.append("ATPResearch.Search.Equations")
+    if SET_COUNTEREXAMPLE_SOLVERS & selected:
+        solver_imports.append(SET_REFUTER_IMPORT)
+    set_refutation = getattr(args, "set_refutation", False)
     imports = list(dict.fromkeys((*PROOF_IMPORTS, *solver_imports, *args.imports)))
     report = {
         "statement": statement,
         "imports": args.imports,
         "solvers": list(args.solver or PORTFOLIO),
+        "gate_lookup": getattr(args, "gate_lookup", DEFAULT_GATE_LOOKUP),
+        "set_refutation": set_refutation,
+        "discharge_residues": (getattr(args, "discharge_residues", False) or
+                               getattr(args, "residue_alternative", False) or
+                               getattr(args, "residue_feasibility", False)),
+        "residue_alternative": getattr(args, "residue_alternative", False) or getattr(args, "residue_feasibility", False),
+        "residue_feasibility": getattr(args, "residue_feasibility", False),
         "timeout_seconds": args.timeout,
         "heartbeats": args.heartbeats,
         "max_nat": args.max_nat,
@@ -383,7 +494,11 @@ def run(statement, args):
             "negation_search": {"imports": imports, "statement": f"¬(\n{statement}\n)"},
         }
         for key, case in cases.items():
-            report[key] = search(case, args, directory)
+            prepend = ()
+            if set_refutation and key == "negation_search" and args.imports:
+                case = {**case, "imports": list(dict.fromkeys((*imports, SET_REFUTER_IMPORT)))}
+                prepend = (GATED_SET_REFUTER,)
+            report[key] = search(case, args, directory, prepend=prepend)
         if all(report[key]["status"] in ("exhausted", "resource_limit", "timeout") for key in cases):
             recover_partial(cases, report, args, directory)
     positive, negative = (report[key]["status"] for key in ("statement_search", "negation_search"))
@@ -426,8 +541,9 @@ def display(report):
         if side is None:
             continue
         seconds = side["search_seconds"]
-        if side.get("discovery") == "partial_search":
+        if side.get("discovery") in ("partial_search", "residue_discharge"):
             seconds += side["partial_search_seconds"]
+            seconds += side.get("residue_discharge_seconds", 0)
         print(f"\n{label}  {side['status'].replace('_', ' ')} in {seconds:.3f} s")
         if "tactic_seconds" in side:
             print(f"  Tactic time  {side['tactic_seconds']:.3f} s, {side['raw_heartbeats']:,} raw heartbeats")
@@ -440,6 +556,9 @@ def display(report):
             print(f"  Route        {route}")
         if "witness" in side:
             print(f"  Witness      {', '.join(side['witness'])}")
+        if model := side.get("set_counterexample"):
+            print(f"  Membership differs at {model['element']} on the {model['carrier']}-point model "
+                  f"after {model['assignments']} assignments")
         if "diagnostic" in side:
             print(side["diagnostic"])
         if "verification" in side:
@@ -451,6 +570,9 @@ def display(report):
                 print(f"  Lookup       Timed out after {lookup['search_seconds']:.3f} s")
         if "partial_search_seconds" in side:
             print(f"  Partial search  {side['partial_search_seconds']:.3f} s")
+        if "residue_discharge_status" in side:
+            print(f"  Residue discharge  {side['residue_discharge_status'].replace('_', ' ')} "
+                  f"in {side['residue_discharge_seconds']:.3f} s")
         if conditional := side.get("conditional"):
             print(f"  Verified conditional proof from {conditional['solver']}")
             print(f"  Sufficient condition for the {label.lower()}")
@@ -470,6 +592,16 @@ def main():
                         help="import a built Lean module; repeat for multiple modules")
     parser.add_argument("--solver", choices=sorted(TACTICS), action="append",
                         help="run the chosen tactics in order; repeat this option to build a portfolio")
+    parser.add_argument("--gate-lookup", action=argparse.BooleanOptionalAction, default=DEFAULT_GATE_LOOKUP,
+                        help="skip disjunct lookup on goals confirmed to have another shape (default enabled)")
+    parser.add_argument("--set-refutation", action="store_true",
+                        help="try finite set counterexamples on eligible negated goals with extra imports")
+    parser.add_argument("--discharge-residues", action="store_true",
+                        help="try to discharge modular arithmetic obligations from verified conditional results")
+    parser.add_argument("--residue-alternative", action="store_true",
+                        help="try residue discharge, including one distinct lower-ranked condition per polarity")
+    parser.add_argument("--residue-feasibility", action="store_true",
+                        help="try residue discharge with an alternative, screening out impossible conditions first")
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
                         help="seconds per Lean process, including startup (default %(default)s)")
     parser.add_argument("--heartbeats", type=int, default=200_000, help="Lean heartbeat budget per search")

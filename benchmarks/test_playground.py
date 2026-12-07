@@ -161,6 +161,58 @@ class PlaygroundTest(unittest.TestCase):
             self.replay_source(positive)
             self.replay_source(negative)
 
+    def test_residue_discharge_exports_complete_replayable_proof(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            report = self.search(
+                output, "--solver", "rfl", "--discharge-residues", "--statement", CONDITIONAL_TARGET,
+                exit_code=0,
+            )
+            proof = report["statement_search"]
+            self.assertEqual(report["result"], "proved")
+            self.assertEqual(proof["discovery"], "residue_discharge")
+            self.replay(proof, output)
+
+    def test_existential_residue_discharge_exports_replayable_refutation(self):
+        statement = CONDITIONAL_TARGET.replace("% 3 ≠ 2", "% 3 ≠ 1")
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            report = self.search(
+                output, "--solver", "rfl", "--max-nat", "0", "--discharge-residues",
+                "--statement", statement, exit_code=0,
+            )
+            proof = report["negation_search"]
+            self.assertEqual(report["result"], "disproved")
+            self.assertEqual(proof["discovery"], "residue_discharge")
+            self.replay(proof, output)
+
+    def test_alternative_residue_condition_replays_refutation(self):
+        statement = "(∀ n : Nat, n^2 % 11 ≠ 3) ∧ (∀ n : Nat, 0 + n = n)"
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            report = self.search(
+                output, "--solver", "rfl", "--max-nat", "0", "--residue-alternative",
+                "--statement", statement, exit_code=0,
+            )
+            proof = report["negation_search"]
+            self.assertEqual(report["result"], "disproved")
+            self.assertTrue(proof["residue_alternative"]["verified_condition"])
+            self.assertEqual(proof["discovery"], "residue_discharge")
+            self.replay(proof, output)
+
+    def test_residue_screen_preserves_impossible_verified_fallback(self):
+        statement = "(∀ n : Nat, (n*n) % 4 ≠ 3) ∧ (∀ n : Nat, (n*n) % 17 ≠ 3) ∧ (∀ n : Nat, 0 + n = n)"
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            report = self.search(
+                output, "--solver", "rfl", "--max-nat", "0", "--residue-feasibility",
+                "--statement", statement, exit_code=1,
+            )
+            negation = report["negation_search"]
+            self.assertEqual(report["statement_search"]["residue_feasibility"], "unknown")
+            self.assertEqual(negation["residue_feasibility"], "impossible")
+            self.replay(negation["conditional"], output)
+
     def test_library_lookup_reuses_untagged_theorem_on_either_disjunct(self):
         module = "ATPResearch.Benchmark.LibraryLookupCases"
         namespace = "ATPResearch.LibraryLookupCases"
@@ -179,8 +231,26 @@ class PlaygroundTest(unittest.TestCase):
                                          *options, exit_code=0)
                     found = report["statement_search"]
                     self.assertEqual(report["result"], "proved")
-                    self.assertEqual(found["solver"], solver or "disjunction-library")
+                    self.assertEqual(found["solver"], solver or "disjunction-direct")
                     self.replay(found, output)
+
+    def test_lookup_gate_keeps_quantified_disjunction_and_skips_its_negation(self):
+        module = "ATPResearch.Benchmark.LibraryLookupCases"
+        namespace = "ATPResearch.LibraryLookupCases"
+        options = ("--import", module, "--solver", "disjunction-direct",
+                   "--statement", f"∀ _ : Bool, {namespace}.Other ∨ {namespace}.Known")
+        with tempfile.TemporaryDirectory() as temp:
+            report = self.search(Path(temp), *options, exit_code=0)
+            ungated = self.search(Path(temp), *options, "--no-gate-lookup", exit_code=0)
+        positive, negative = report["statement_search"], report["negation_search"]
+        self.assertTrue(report["gate_lookup"])
+        self.assertEqual(positive["status"], "verified")
+        self.assertEqual(positive["lookup_shape"], "disjunction")
+        self.assertEqual(negative["lookup_shape"], "other")
+        self.assertEqual(negative["lookup_workers_skipped"], 1)
+        self.assertNotIn("lookup_attempts", negative)
+        self.assertFalse(ungated["gate_lookup"])
+        self.assertEqual(len(ungated["negation_search"]["lookup_attempts"]), 1)
 
     def test_lookup_memory_abort_allows_later_requested_solver(self):
         attempted = []
@@ -192,11 +262,12 @@ class PlaygroundTest(unittest.TestCase):
             return 1, ('{"data":"atp_tactic_work: 0 0","severity":"information"}\n'
                        'atp_search_exhausted'), 0.1
 
-        args = SimpleNamespace(solver=["disjunction-library", "omega"],
+        args = SimpleNamespace(solver=["disjunction-library", "omega"], gate_lookup=True,
                                heartbeats=200_000, timeout=30, max_nat=0)
         with tempfile.TemporaryDirectory() as temp, patch("atp.run_lean", side_effect=worker):
             result = search({"statement": "False ∨ False", "imports": []}, args, Path(temp))
         self.assertEqual(result["status"], "resource_limit")
+        self.assertEqual(result["lookup_shape"], "unknown")
         self.assertIn("memory limit", result["lookup_attempts"][0]["diagnostic"])
         self.assertEqual(len(attempted), 3)
         self.assertNotIn('"omega"', attempted[1])
