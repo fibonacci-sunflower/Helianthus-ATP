@@ -37,6 +37,8 @@ ACCUMULATOR_REFUTERS = {
 TACTICS.update(ACCUMULATOR_REFUTERS)
 TACTICS["disjunction-library"] = "atp_disjunction_library"
 TACTICS["disjunction-direct"] = "atp_disjunction_direct"
+TACTICS["library-direct"] = "atp_library_direct"
+TACTICS["library-premises"] = "atp_library_premises"
 TACTICS["set-counterexample"] = "atp_set_counterexample"
 TACTICS["set-counterexample-swap"] = "atp_set_counterexample_swap"
 TACTICS["set-counterexample-three"] = "atp_set_counterexample_three"
@@ -46,10 +48,11 @@ SET_COUNTEREXAMPLE_SOLVERS = {
 }
 SET_REFUTER_IMPORT = "Helianthus.Search.SetCounterexample"
 GATED_SET_REFUTER = "gated-set-counterexample"
-LOOKUP_SOLVERS = {"disjunction-library", "disjunction-direct"}
+DISJUNCTION_SOLVERS = {"disjunction-library", "disjunction-direct"}
+LOOKUP_SOLVERS = {*DISJUNCTION_SOLVERS, "library-direct", "library-premises"}
 PORTFOLIO = (
     "rfl", "decide", "induct-auto-periodic-table", "horn-demand", "omega", "grind", "aesop",
-    "disjunction-direct", "disjunction-library",
+    "library-direct", "disjunction-library",
 )
 LEAN = ["lake", "env", "lean", "-t", "0", "-j", "1", "-M", str(LEAN_MEMORY_MB)]
 DEFAULT_TIMEOUT = 90
@@ -106,7 +109,8 @@ def search_source(case, certificate, args, solvers, heartbeats, *, sample, probe
         f"set_option maxHeartbeats {heartbeats} in",
         "theorem atp_search_proof : atp_target := by",
         "  atp_profile",
-        "    atp_try_search" + (" probe_lookup" if probe_lookup else ""),
+        "    atp_try_search" + (" surface" if {"library-direct", "library-premises"}.intersection(solvers) else "")
+        + (" probe_lookup" if probe_lookup else ""),
         "      first",
     ]
     for name, tactic in tactics:
@@ -219,6 +223,8 @@ def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolate
             result["periodic_proof"] = message.split()[1]
         elif message in ("atp_lookup_shape: disjunction", "atp_lookup_shape: other"):
             result["lookup_shape"] = message.rsplit(" ", 1)[1]
+        elif message.startswith("atp_library_bridge "):
+            result["library_bridge"] = message.removeprefix("atp_library_bridge ")
         elif match := re.fullmatch(r"atp_set_counterexample: (\d+) (\d+) (\d+)", message):
             result["set_counterexample"] = {
                 "assignments": int(match[1]), "element": int(match[2]), "carrier": int(match[3]),
@@ -245,11 +251,16 @@ def search_worker(case, args, directory, solvers, heartbeats, *, sample, isolate
     return {**result, "status": "verified", **save_proof(case, data, args)}
 
 
+def selected_solvers(args):
+    return tuple(name for name in (args.solver or PORTFOLIO)
+                 if getattr(args, "library_lookup", True) or name not in LOOKUP_SOLVERS)
+
+
 def search(case, args, directory, *, prepend=()):
     stages = [(lookup is not None, list(names)) for lookup, names in
-              groupby((*prepend, *(args.solver or PORTFOLIO)),
+              groupby((*prepend, *selected_solvers(args)),
                       key=lambda name: name if name in LOOKUP_SOLVERS else None)]
-    if stages[0][0]:
+    if not stages or stages[0][0]:
         stages.insert(0, (False, []))
     remaining = args.heartbeats
     totals = {"search_seconds": 0.0}
@@ -257,7 +268,7 @@ def search(case, args, directory, *, prepend=()):
     status = "exhausted"
     gate_lookup = getattr(args, "gate_lookup", DEFAULT_GATE_LOOKUP)
     for index, (isolated, solvers) in enumerate(stages):
-        if isolated and totals.get("lookup_shape") == "other":
+        if isolated and solvers[0] in DISJUNCTION_SOLVERS and totals.get("lookup_shape") == "other":
             totals["lookup_workers_skipped"] = totals.get("lookup_workers_skipped", 0) + 1
             continue
         if remaining == 0:
@@ -318,6 +329,8 @@ def verify_partial_candidate(case, candidate, timeout, directory, *, residues=Fa
 def search_partial(case, args, directory, *, discharge_method=None, retain_alternative=False, screen=False):
     directory.mkdir()
     tactics = list(PARTIAL_TACTICS)
+    if "library-direct" in selected_solvers(args):
+        tactics.append(("library conjunction", "atp_library_conjuncts"))
     tactics.extend((
         f"refute instance {index}", f"atp_refute_at {index}\n{SIMPLIFY}",
     ) for index in range(min(args.max_nat, 1) + 1))
@@ -444,7 +457,7 @@ def recover_partial(cases, report, args, directory):
 
 def run(statement, args):
     solver_imports = []
-    selected = set(args.solver or PORTFOLIO)
+    selected = set(selected_solvers(args))
     if ACCUMULATOR_REFUTERS.keys() & selected:
         solver_imports.append("Helianthus.Search.Equations")
     if SET_COUNTEREXAMPLE_SOLVERS & selected:
@@ -454,7 +467,8 @@ def run(statement, args):
     report = {
         "statement": statement,
         "imports": args.imports,
-        "solvers": list(args.solver or PORTFOLIO),
+        "solvers": list(selected_solvers(args)),
+        "library_lookup": getattr(args, "library_lookup", True),
         "gate_lookup": getattr(args, "gate_lookup", DEFAULT_GATE_LOOKUP),
         "set_refutation": set_refutation,
         "discharge_residues": (getattr(args, "discharge_residues", False) or
@@ -549,6 +563,8 @@ def display(report):
             print(f"  Tactic time  {side['tactic_seconds']:.3f} s, {side['raw_heartbeats']:,} raw heartbeats")
         if "solver" in side:
             print(f"  Solver       {side['solver']}")
+        if theorem := side.get("library_bridge"):
+            print(f"  Library lemma  {theorem}")
         if "route" in side and side["route"] != "failed":
             route = side["route"]
             if side.get("periodic_proof") in ("table", "packed", "residue", "history", "history_table"):
@@ -594,6 +610,8 @@ def main():
                         help="run the chosen tactics in order; repeat this option to build a portfolio")
     parser.add_argument("--gate-lookup", action=argparse.BooleanOptionalAction, default=DEFAULT_GATE_LOOKUP,
                         help="skip disjunct lookup on goals confirmed to have another shape (default enabled)")
+    parser.add_argument("--library-lookup", action=argparse.BooleanOptionalAction, default=True,
+                        help="enable explicit imported-theorem lookup (default enabled)")
     parser.add_argument("--set-refutation", action="store_true",
                         help="try finite set counterexamples on eligible negated goals with extra imports")
     parser.add_argument("--discharge-residues", action="store_true",

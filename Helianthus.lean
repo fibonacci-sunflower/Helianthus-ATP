@@ -5,6 +5,7 @@ import Helianthus.Benchmark.Render
 import Helianthus.Benchmark.Profile
 import Helianthus.Search.Horn
 import Helianthus.Search.FiniteSet
+import Helianthus.Search.FiniteMap
 import Helianthus.Search.SetCounterexample
 import Helianthus.Search.IntDivisibility
 import Helianthus.Search.IntCongruence
@@ -52,6 +53,7 @@ import Helianthus.Theory.Horn
 import Helianthus.Theory.Periodic
 import Helianthus.Theory.Equational
 import Helianthus.Theory.FiniteSet
+import Helianthus.Theory.FiniteMap
 import Helianthus.Theory.IntDivisibility
 import Helianthus.Theory.AlgebraCountermodel
 import Helianthus.Theory.SiblingReuse
@@ -60,6 +62,7 @@ import Helianthus.Theory.PartialConditions
 import Helianthus.Theory.GraphReachability
 import Helianthus.Theory.IntCongruence
 import Helianthus.Theory.DisjunctionLookup
+import Helianthus.Theory.LibraryPremises
 import Helianthus.Theory.SetCounterexample
 import Helianthus.Theory.ResidueObligation
 import Helianthus.Search.Equations

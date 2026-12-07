@@ -1192,7 +1192,7 @@ Use a separate Mathlib checkout at tag `v4.36.0`. The benchmark checks its exact
 In the Mathlib checkout, prepare the scoped build cache.
 
 ```sh
-lake exe cache get Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.Set.Basic Mathlib.NumberTheory.Real.Irrational Mathlib.Data.Set.Image
+lake exe cache get Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.Set.Basic Mathlib.NumberTheory.Real.Irrational Mathlib.Data.Set.Image Mathlib.Analysis.SpecialFunctions.Pow.Real
 ```
 
 From the ATP repository, with the pinned Lean binaries on the path, run:
@@ -1206,9 +1206,26 @@ The harness checks a Lean oracle proof for each case before scoring. It uses the
 
 Compare the general library lookup with the direct theorem scan by passing `--mode lookup-only --mode direct-only --measure-rss`. GNU Time reports the largest peak RSS among the forward search workers for each case, including import startup. The independent certificate replay and oracle checks are timed separately.
 
+Use `--full-cli --mode production --mode production-premises --case irrational-sqrt-three --case irrational-sqrt-six --case irrational-sqrt-four --case irrational-right` to compare the default portfolio with the bounded library-premise solver inserted after direct lookup.
+
+The symbolic premise experiment compares three portfolios. The kernel arm runs `decide +kernel` on the original proposition in the ordinary search worker. The ground square-root-of-six case and `image-eighth-vs-second` serve as computation and open-goal controls.
+
+```sh
+python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90 \
+  --full-cli --measure-rss \
+  --mode production --mode production-kernel --mode production-premises \
+  --case irrational-sqrt-six --case irrational-symbolic-sqrt \
+  --case irrational-symbolic-transcendental --case irrational-symbolic-missing-sign \
+  --case image-symbolic-local-injective --case image-eighth-vs-second
+```
+
+Compare declaration-order and operand-ranked equality retrieval with `--mode premises-only --mode ranked-premises-only --mode grind-only`. Use the four true probes `image-ranked-sdiff`, `image-ranked-subset-range`, `irrational-ranked-sqrt-mul`, and `irrational-ranked-sqrt-div-positive`, the earlier `image-symbolic-local-injective` diagnostic, and the false controls `irrational-ranked-sqrt-mul-unconditional` and `image-eighth-vs-second`. Use `--measure-rss` for worker counts and peak memory. For the full CLI comparison, keep the positive product case and both false controls, then pass `--full-cli --mode production --mode production-premises --mode production-ranked-premises`.
+
+Compare the same ranked retrieval with and without weakening local strict inequalities using `--mode ranked-premises-only --mode ranked-order-only`. Select `irrational-ranked-sqrt-div-positive`, `irrational-order-sqrt-zero`, `irrational-order-sqrt-zero-missing`, `irrational-order-bernoulli`, `rpow-order-mul`, and `rpow-order-div`. For the full CLI comparison, use `--full-cli --mode production --mode production-ranked-premises --mode production-ranked-order` with the two `rpow` cases, `irrational-order-sqrt-zero-missing`, and `irrational-ranked-sqrt-mul-unconditional`. Both measurements use `--timeout 90 --measure-rss`.
+
 For a full CLI comparison, pass `--full-cli --mode current --mode direct-first --measure-rss`. This includes statement preparation, both polarities, and conditional recovery. The output includes wall time through replay, final verdicts, and any verified conditions. The peak RSS measurement covers preparation and search workers. Certificate replay has separate timing and runs outside that RSS measurement.
 
-Add `--mode gated-direct-first` to measure the production lookup schedule. Each polarity records any observed shape and the number of lookup workers skipped.
+Add `--mode gated-direct-first` to measure the historical gated disjunction-only schedule. Use `--mode production` for the current default. Each polarity records any observed shape and the number of lookup workers skipped.
 
 The integration holdout compares the historical ungated general schedule (`current`), gated general lookup (`gated-general`), and gated direct-first. It includes seven new full-CLI cases and two earlier controls. Passing `--repeat 2` rotates the arm order.
 
@@ -1218,7 +1235,7 @@ python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90 \
   --mode current --mode gated-general --mode gated-direct-first
 ```
 
-Compare the Phase 3 set refuter with the default portfolio by using `--full-cli --mode gated-direct-first --mode set-refute`. Use `--case` to select the image identities and inclusions, including `image-wrong-connective`, `image-inter-reversed`, and `image-nested-wrong-connective`. The candidate runs the experimental set counterexample tactic before the usual solvers.
+Reproduce the Phase 3 set-refuter comparison with the historical portfolio by using `--full-cli --mode gated-direct-first --mode set-refute`. Use `--case` to select the image identities and inclusions, including `image-wrong-connective`, `image-inter-reversed`, and `image-nested-wrong-connective`. The candidate runs the experimental set counterexample tactic before the usual solvers.
 
 Compare function palettes with `--full-cli --mode set-refute --mode set-refute-swap`. The cases `image-square-idempotent`, `image-square-intersection-inclusion`, `image-square-union`, and `image-cube-vs-first` test new nested-image goals with a true control and a three-point control.
 
@@ -1226,7 +1243,7 @@ Compare carrier sizes with `--full-cli --mode set-refute-swap --mode set-refute-
 
 Compare certificate construction with `--full-cli --mode set-refute-three --mode set-refute-direct`. Both arms use the same model search and bounds. Use each report's witness, assignment index, carrier, and distinguishing element to check that the arms selected the same model before comparing certificate bytes and independent verification time.
 
-Compare the default portfolio with the opt-in set-refutation gate using `--full-cli --mode gated-direct-first --mode gated-set-refute`. The sourced controls include `image-inter-unconditional` and `image-difference-unconditional`.
+Reproduce the historical comparison with the opt-in set-refutation gate using `--full-cli --mode gated-direct-first --mode gated-set-refute`. The sourced controls include `image-inter-unconditional` and `image-difference-unconditional`.
 
 ## Residue discharge for conditional results
 
@@ -1235,3 +1252,29 @@ Run `python3 -m benchmarks.residue_obligations` after `lake build` to compare th
 Pass `--alternative` to compare single-condition residue discharge with `--residue-alternative`. The ranking cases `rank-negated-universal`, `rank-empty-existential`, and `rank-cube-witness` exercise lower-ranked conditional refutations.
 
 Pass `--feasibility` to compare the backup policy with and without `--residue-feasibility`. Each row reports how many search and independent verification workers were invoked.
+
+## Symbolic finite-map lookups
+
+Run the Phase 3 comparison after the Lake build.
+
+```sh
+python3 -m benchmarks.finite_map_lookup > results/finite-map-lookup-phase3.jsonl
+```
+
+The benchmark compares `finite_map_lookup 64` with ordinary and contextual rewriting using the same HashMap equations, plus Grind. Each search receives 200,000 Lean heartbeats and a 30-second process timeout. The harness independently checks the case's oracle and replays each successful proof. False controls are scored in the forward direction after their concrete refutations are checked. Rows record elapsed search time, tactic heartbeats, successful split counts when available, and certificate size.
+
+Run the equal-result grouping experiment with the same proof and replay budgets.
+
+```sh
+python3 -m benchmarks.finite_map_lookup --grouped > results/finite-map-grouped-phase4.jsonl
+```
+
+The extra arm, `finite_map_lookup_grouped 64`, combines consecutive tests with the same hit value before trying a split. It is compared with the original splitter and the same rewriting and Grind baselines. Inspect `certificate_bytes` for export size and `verification.kernel_add_decl_ns` for the declaration check inside the independent replay process.
+
+Run the grouped-miss propagation comparison with the same limits.
+
+```sh
+python3 -m benchmarks.finite_map_lookup --propagation > results/finite-map-propagation-phase4.jsonl
+```
+
+The three arms use the original splitter, grouping alone, and grouping with a proof of each individual key miss on a grouped miss branch. The cases include two prior regressions, fresh shadowed writes and erases, and open controls.

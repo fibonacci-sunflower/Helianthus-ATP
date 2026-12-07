@@ -5,6 +5,10 @@ def Other : Prop := False
 
 theorem untagged : Known := trivial
 
-attribute [irreducible] Known Other
+def UnderBound (n : Nat) : Prop := n < 10
+
+theorem underBound {n : Nat} (bound : n < 10) : UnderBound n := bound
+
+attribute [irreducible] Known Other UnderBound
 
 end Helianthus.LibraryLookupCases

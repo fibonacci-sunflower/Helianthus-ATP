@@ -2698,3 +2698,217 @@ The screen preserved all four complete outcomes and both pairs of conditional re
 **Disposition.** Keep the screened backup opt-in. Return to broader portfolio integration when an independently sourced arithmetic suite shows that residue conditions recur often enough to justify enabling the extra work by default. Rotate to Phase 3 on finite-map lookup after updates, starting with a comparison between ordinary rewriting and a search that splits only on key equalities relevant to the queried lookup.
 
 **Verification.** The full Lake build and all four README CLI examples passed. Targeted saved-certificate tests passed for a complete alternative refutation and for preserving an impossible-but-verified conditional fallback after screening.
+
+## CLI follow-up · Reuse imported theorems beyond disjunctions
+
+The prior default direct lookup began at the branches of an outer disjunction. The CLI now tries a bounded direct scan after ordinary tactics also on standalone goals. The scan keeps the presented proposition available for matching, introduces binders, and can assemble proofs using conjunction, disjunction, and equivalence introductions. For an open conjunction the partial pass can retain a solved conjunct and export a checked implication from the remaining obligation. Direct scan remains isolated from the ordinary search worker. The separate general library-search fallback retains its disjunction gate.
+
+The CLI exposes `--no-library-lookup` to disable explicit lookup stages and the library-assisted partial tactic. Ordinary tactics can still use imported rules and lemmas. This switch is appropriate for testing what those tactics can establish without the explicit matching pass. [Lean search](../Helianthus/Search/Playground.lean) · [CLI](../atp.py)
+
+**Verification.** The three Mathlib inputs `Irrational (Real.sqrt 2) ∨ False`, `Irrational (Real.sqrt 2)`, and `Irrational (Real.sqrt 2) ∧ (1 = 1)` all produced independently replayed proofs through `library-direct`. The standalone claim stayed inconclusive with explicit lookup disabled. The full build and five targeted regression tests passed, covering the four README examples, standalone and connective lookup, a verified remaining conjunct, lookup opt-out, and the earlier disjunction and isolation behavior.
+
+## Phase 3 · Apply an imported theorem and solve its premises
+
+**Gap and hypothesis.** Exact lookup discards applications that leave goals open. A useful imported theorem can replace a difficult goal with one or two premises supported by cheap tactics. The motivating examples are `Irrational (Real.sqrt 3)` and `Irrational (Real.sqrt 6)`. Retain a bounded prototype if it finds a bridge without supplied theorem names, verifies the prime and composite non-square cases, and preserves the existing `√2` proof and false `√4` label.
+
+**Mechanism.** Scan the imported theorem declarations in the existing deterministic order. Compare a rigid head and shallow conclusion shape. A matching side of an equivalence supplies a direction for backward application. Try at most 64 matching declarations and 500,000 visits in the isolated lookup worker. Each attempt can leave at most two premises. The solver tries assumption, reflexivity, decision proof construction for a closed premise, and Omega. Failed branches roll back, and any completed proof must pass the existing axiom check and independent replay. The solver does one theorem-application step before premise solving. It remains opt-in. [Implementation](../Helianthus/Search/Playground.lean)
+
+| Goal | Default portfolio | With premise solving |
+| --- | --- | --- |
+| Existing square-root-of-two disjunction | Proved, 13.62 s | Proved, 15.61 s |
+| Irrational square root of 3 | Inconclusive, 17.94 s | Proved, 19.24 s |
+| Irrational square root of 6 | Inconclusive, 17.91 s | Proved, 18.93 s |
+| Irrational square root of 4 | Inconclusive, 18.05 s | Disproved, 19.31 s |
+
+Both new proofs selected `irrational_sqrt_intCast_iff_of_nonneg`, which asks for nonnegativity and the absence of an integer square. Each certificate was 9,383 bytes. The refutation selected `Bool.of_decide_false` and closed the resulting computation. Lean checked the labels separately and replayed the five complete portfolio outcomes. Times are single full-CLI runs. The new stage added one worker on the known-proof control's negation and took longer on all four cases. [Raw results](../results/mathlib-library-premises-phase3.jsonl)
+
+An independent Lean control closed all three concrete square-root goals with `decide +kernel` using the same import. The square-root results therefore establish that the prototype can retrieve and apply bridges, while a strengthened computation tactic also covers this closed fragment. The core regression uses a symbolic inequality premise to exercise the Omega route. Next compare the bridge search with kernel decision on a held-out suite, including locally assumed and symbolic arithmetic premises. Measure useful applications and the cost of scanning on open goals before considering default integration.
+
+**Verification.** The full Lake build passed. All four README CLI examples passed, along with the symbolic-premise replay regression and the earlier disjunction lookup regression.
+
+## Phase 4 · Compare library bridges with kernel computation on symbolic goals
+
+**Hypothesis and protocol.** The previous ground square-root successes may be explainable by kernel computation. Test whether one-step theorem application also closes premises that depend on symbolic data or local hypotheses. Compare the production portfolio, the same portfolio with a kernel decision attempt after ordinary tactics, and the portfolio with the existing premise worker after direct lookup. Keep the statement and negation runs, conditional recovery, resource limits, and independent certificate replay in each arm. Count search workers and measure wall time on open goals. The kernel decision arm restores the original proposition before calling `decide +kernel`, so candidate unfolding by the ordinary search wrapper does not hide a Mathlib decidability instance. The experiment leaves the production solver configuration unchanged.
+
+**Cases.** The held-out goals use symbolic integer square roots with an indirect sign bound and a local non-square premise, transcendence as a local premise, and set image equality under restricted injectivity. A false square-root variant drops the sign condition. The earlier ground square-root-of-six proof and the four-point set-image control provide anchors. Lean checks a separate oracle proof or refutation for every case. [Harness and oracle scripts](../benchmarks/mathlib_disjunctions.py)
+
+| Goal | Production | With kernel decision | With premise search |
+| --- | --- | --- | --- |
+| Ground square root of six | Inconclusive, 18.30 s | Proved, 11.27 s | Proved, 18.99 s |
+| Symbolic square root with sign bound | Inconclusive, 32.39 s | Inconclusive, 31.57 s | Proved, 30.95 s |
+| Symbolic transcendence | Inconclusive, 15.68 s | Inconclusive, 15.84 s | Proved, 18.88 s |
+| False square-root implication without sign | Inconclusive, 33.36 s | Inconclusive, 33.28 s | Inconclusive, 39.77 s |
+| Set image under restricted injectivity | Proved, 8.07 s | Proved, 8.37 s | Proved, 10.34 s |
+| False four-point set image law | Inconclusive, 14.39 s | Inconclusive, 14.55 s | Inconclusive, 18.09 s |
+
+The premise arm retrieved `irrational_sqrt_intCast_iff_of_nonneg` and used Omega to derive the sign from the bound, then discharged the remaining premise by assumption. It also applied `Transcendental.irrational` to a local hypothesis. Grind proved the set-image equality in all arms. Run alone on that equality, premise search exhausted its 64-candidate cap, although `Set.image_inter_on` closes the goal using the local injectivity hypothesis. The two false controls gained no verified conditions and each ran two extra Lean workers with premise search, adding 6.41 s and 3.70 s over production in these runs. The sole verified conditional in the comparison came from production on the ground square-root goal and restated irrationality in terms of rational witnesses.
+
+All 18 runs finished with verdicts consistent with their checked labels. All seven complete proofs passed independent certificate replay. The wall times are single measurements per arm and include preparation, both search directions, and replay or partial recovery as applicable. The cases are too few to estimate typical overhead or coverage. [Reproduction command](../benchmarks/README.md) · [Raw results](../results/mathlib-library-premises-symbolic-v4.36.0.jsonl)
+
+**Next experiment.** Test a deterministic shortlist for equality conclusions that uses the operand structure and prioritizes candidates with premises matching local hypotheses. Compare it with the current scan at the same candidate cap, using fresh equalities outside Grind's coverage and open controls. The set-image example diagnoses a retrieval miss but cannot establish a portfolio gain because Grind already solves it.
+
+## Phase 4 · Rank equality lemmas by their operands
+
+**Hypothesis.** Generic equality conclusions crowd out applicable imported lemmas when the worker attempts its first 64 matches in declaration order. Rank candidates by matching constant heads along the two operand trees. Use the presence of a theorem binder whose type resembles a local hypothesis to break structural-score ties, followed by the same declaration order as the baseline.
+
+The ranked worker scans the same bounded prefix of imported declarations and retains up to 64 candidates. Each operand comparison traverses at most three levels of constant-headed application. The local-hypothesis signal is a syntactic approximation and supplies neither a unifier nor a proof. Both arms use the same theorem application, premise solvers, heartbeat ceiling, and independent certificate replay. The ranking applies to equality goals only. The benchmark selects it by replacing the tactic in the existing isolated worker. The CLI still uses the original tactic. [Lean implementation](../Helianthus/Search/Playground.lean)
+
+The earlier restricted-injectivity example is a retrieval diagnostic. Fresh true probes cover images of differences, images of preimages with a range hypothesis, and real square roots of products and quotients. The quotient probe needs a strict inequality converted to a non-strict one. Controls include the false unrestricted product rule and the false four-point image equality. Compare isolated ranked and original premise search with Grind, then check whether gains survive the full portfolio. [Cases and oracle proofs](../benchmarks/mathlib_disjunctions.py)
+
+| Forward goal | Original premise solver | Ranked premise solver | Grind |
+| --- | --- | --- | --- |
+| Image of intersection under restricted injectivity | Open | Proved via `Set.image_inter_on` | Proved |
+| Image of difference under injectivity | Open | Proved via `Set.image_diff` | Proved |
+| Image of preimage under a range condition | Proved | Proved via `Set.image_preimage_eq_of_subset` | Proved |
+| Real square root of a product under nonnegativity | Open | Proved via `Real.sqrt_mul` | Open |
+| Real square root of a quotient under strict positivity | Open | Open | Open |
+| Unrestricted real square root of a product | Open | Open | Open |
+| Four-point false set image law | Open | Open | Open |
+
+The ranking raised isolated coverage from one to four of the five true goals. Grind proved three of the five. The product identity was the fresh win beyond Grind. The quotient oracle uses `hy.le` to turn strict positivity into the nonnegativity premise of `Real.sqrt_div'`. The premise solver's portfolio has no dedicated real order conversion. This run alone does not establish whether that theorem reached the attempt stage. All eight isolated successes passed certificate replay. Every candidate ordering ran once per case. On the two false controls, ranking added 4.90 million and 2.76 million raw heartbeats respectively compared with declaration order, with no proof gains. These counts are Lean's raw counter units, before division by 1,000 for the budget. [Isolated results](../results/mathlib-ranked-premises-isolated.jsonl)
+
+| Full CLI goal | Default | Original premise solver | Ranked premise solver |
+| --- | --- | --- | --- |
+| Real square root of a product under nonnegativity | Aesop proved, 11.25 s | Aesop proved, 14.51 s | Aesop proved, 14.42 s |
+| Unrestricted real square root of a product | Inconclusive, 15.97 s | Inconclusive, 21.39 s | Inconclusive, 24.16 s |
+| Four-point false set image law | Inconclusive, 14.88 s | Inconclusive, 18.01 s | Inconclusive, 19.31 s |
+
+Aesop settled the positive product case in all three arms. Mathlib marks `Real.sqrt_mul` as a simp lemma. Both premise arms ran only on its unproved negation. On each false control both premise arms added two Lean workers over the default, one per polarity, with no verified conditions. Ranking added a further 2.77 s and 1.30 s respectively over the original premise solver without spawning additional workers. The wall times are single full-CLI runs. All three complete outcomes passed independent certificate replay. [Portfolio results](../results/mathlib-ranked-premises-portfolio.jsonl)
+
+**Disposition.** Keep operand ranking as an experimental benchmark arm. It fixed the retrieval diagnostic and gained isolated coverage, with higher scan costs and no new full-portfolio proof on the cases measured. For the third Phase 4 experiment, hold retrieval fixed and test one-step discharge of instantiated premises from local order hypotheses. Begin with strict-to-nonstrict conversion and test on fresh goals with untagged bridge lemmas that remain open under the full default portfolio. Keep missing-hypothesis controls and measure whether the new discharger can help without another scan.
+
+**Verification.** The full Lake build, the README CLI examples, and the symbolic premise replay regression passed.
+
+## Phase 4 · Weaken local strict inequalities during premise solving
+
+**Hypothesis and protocol.** An applicable theorem may leave a weak inequality that already follows from a strict local hypothesis. Keep the preceding experiment's equality ranking, 64-candidate cap, and worker budgets fixed. After assumption and reflexivity, check whether the instantiated premise has head `LE.le`. Try Mathlib's `le_of_lt` on up to 16 local hypotheses with head `LT.lt`, and require that the proof type is definitionally equal to the premise. A failed check rolls back before the next hypothesis. Computation and Omega remain available. The extra step uses the active goal's context and performs no additional declaration scan. It is enabled only in the benchmark variant. [Implementation](../Helianthus/Search/Playground.lean)
+
+The cases include the earlier strictly positive square-root quotient, two fresh square-root consequences with untagged bridges, and real-power multiplication and division laws with untagged bridges. Power division tests two distinct weak premises. The missing-sign control drops the hypothesis from the square-root-zero goal and is false at one. Each case has a separately checked oracle. [Cases](../benchmarks/mathlib_disjunctions.py)
+
+| Forward goal | Ranked premises | With order weakening |
+| --- | --- | --- |
+| Earlier square-root quotient from strict positivity | Open, 9.07M | Proved via `Real.sqrt_div'`, 8.58M |
+| Square root of a negative real is zero | Open, 9.08M | Proved via `Real.sqrt_eq_zero'`, 8.72M |
+| Square root is zero with no sign hypothesis | Open, 4.75M | Open, 4.75M |
+| Square-root Bernoulli inequality | Open, 0.56M | Open, 0.56M |
+| Real powers with a multiplied exponent | Resource limit, 50.00M | Proved via `Real.rpow_mul`, 6.41M |
+| Real power of a quotient | Resource limit, 50.00M | Proved via `Real.div_rpow`, 12.49M |
+
+The columns report raw tactic heartbeats in millions, including lookup and premise solving. The same ranked retrieval proved four of five true goals with the order rule and none without it. The four new certificates passed independent replay. On the missing-sign control, neither isolated worker proved the false statement. The Bernoulli inequality remained open. Its conclusion is an inequality, so the tactic uses the unranked retrieval path on that case. This comparison does not show whether the Bernoulli bridge reached premise solving. [Isolated results](../results/mathlib-local-order-isolated.jsonl)
+
+| Full CLI goal | Default | Ranked premises | With order weakening |
+| --- | --- | --- | --- |
+| Real powers with a multiplied exponent | Inconclusive, 16.58 s | Inconclusive, 30.28 s | Proved, 22.25 s |
+| Real power of a quotient | Inconclusive, 16.69 s | Inconclusive, 31.19 s | Proved, 23.66 s |
+| Unrestricted square-root product identity | Inconclusive, 15.99 s | Inconclusive, 23.60 s | Inconclusive, 23.77 s |
+| Square root is zero with no sign hypothesis | Disproved, 10.86 s | Disproved, 15.34 s | Disproved, 15.32 s |
+
+All five complete CLI outcomes passed independent replay. On the false controls, the local rule caused no change in worker count or verified results versus ranked premises. The extra ranked stage itself still cost time relative to the default. Both real-power wins avoided the ranked baseline's positive-side heartbeat limit and the subsequent partial-recovery workers. Each measurement is one run per configuration on a small set of hand-selected goals. It establishes a capability gain on those goals without estimating general coverage or runtime. [Portfolio results](../results/mathlib-local-order-portfolio.jsonl)
+
+**Phase 4 disposition.** Advance the experimental one-step library premise solver to Phase 5. The three experiments separate the value of applying imported theorems on symbolic goals, the cost and benefit of equality ranking, and the benefit of weakening local order assumptions. Freeze the ranked order variant for analysis. Characterize kernel soundness, the fragment it can cover under explicit retrieval and discharge assumptions, and where the declaration, candidate, premise, and heartbeat caps limit coverage. Keep the experimental ranking and order rule out of the default portfolio pending a separate integration round.
+
+**Verification.** The full Lake build, README CLI examples, and symbolic premise replay regression passed.
+
+## Phase 5 · One-step library premise search
+
+**Frozen variant.** Analyze `atp_library_premises_ranked_order` as evaluated in the previous round, with Lean and Mathlib v4.36.0 and Mathlib revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The SHA-256 of the search source is `5de1400851d7d01fa41413aabe544410cebb8a66cee282a1a67bd7483c2fcfa5`. The CLI scheduling and comparison harness hashes are `1e356f662ace9d16ec721fbd90794dd6fe336fef23190b1a69d747eb0241ae8e` and `d9dd0c135d90d4be475711cb1190460499a1644e30ed3079463f4674bdc9b65f`. The analysis adds a theory module to the build. [Search source](../Helianthus/Search/Playground.lean) · [CLI](../atp.py) · [Harness](../benchmarks/mathlib_disjunctions.py)
+
+**Soundness.** A bridge supplies an implication from its instantiated subgoals to the goal. An equivalence can supply the implication via either projection. Lean proves that sound terminal discharges compose with that implication. The strict-order rule constructs an application of Mathlib's `le_of_lt` and checks that the resulting weak relation has the requested type by definitional equality. The model proves the corresponding relation law under the weakening implication and matching endpoints. No claim about validity depends on the shortlist score. The tactic rolls back unsuccessful branches, rejects unfinished proof terms and checks the bridge's axiom dependencies. The CLI then independently replays the complete expression at trust level zero against the original proposition for the polarity being searched. Replay checks the entire certificate's axiom dependencies against the allowlist, including the discharger and any imported rules it uses. The formal model treats application and discharge as checked operations and does not formalize Lean's elaborator or verifier. [Lean theory](../Helianthus/Theory/LibraryPremises.lean) · [Certificate checker](../Helianthus/Benchmark/Check.lean) · [Replay invocation](../benchmarks/protected.py)
+
+**Coverage and termination.** Fix a goal, a finite ordered list of admitted bridges after filtering and ranking, a selected instantiation and direction per applicable bridge, and the terminal verdicts in the resulting local contexts. Without resource interruptions, the model succeeds exactly when a bridge in the attempt prefix has at most two residual goals and each passes the terminal check. To transfer this sufficient condition to the tactic, the bridge must be imported, reached within the declaration visit cap, accepted by the syntactic filter, retained by ranking, attempted with the requisite direction and instantiation, and accepted by certificate replay. It must close in the implemented premise order. In particular, the model treats any effects of earlier discharges on later metavariables as part of the fixed verdicts. For order weakening, a usable strict hypothesis must occur within the first 16 strict-shaped hypotheses, with a synthesizable instance and a definitionally equal weak proposition. Lean checks boundary examples in which an otherwise usable proof is missed by the 64-declaration window, the two-premise cap, or the 16-hypothesis window. A width-limited one-step search also has no recursive library-application guarantee when a premise needs a second theorem. Assumption, reflexivity, closed decision and Omega can cover additional cases within their own domains. The structural scans are finite, and worker heartbeat, memory and wall-clock limits bound actual runs even when a primitive tactic is expensive. A ranked scan can exhaust its worker budget while building the shortlist, before attempting any bridge. [Lean theory](../Helianthus/Theory/LibraryPremises.lean) · [Search source](../Helianthus/Search/Playground.lean)
+
+**Work and memory.** Let `V` be declarations visited, `U` imported modules traversed, `A ≤ V` admitted declarations, `K = 64` shortlist slots, and `H` local hypotheses. The rank calculation includes operand syntax and testing eligible binders against locals. Charge these expression costs separately. In the worst case, maintaining the sorted array costs `O(AK)` slot operations, even when no bridge works. Streaming adds `O(U + V)` traversal overhead, with at most 500,000 declaration visits. The unranked path can stop earlier. There are at most `2K` directional attempts and `4K` terminal premise calls. A weak-order call scans up to `H` local entries and tries at most 16 strict proofs. This gives `O(KH)` local traversal and at most 4,096 weakening constructions in the bounded attempt phase. Typeclass synthesis, definitional equality, application, Omega, axiom audit and replay have their own costs. These counters alone do not bound those operations in constant time. The shortlist retains `O(K)` references into immutable declarations and the ranker retains up to `O(H)` local type references. Those bounds exclude the imported environment, transient expressions, tactic state and certificates.
+
+In the Phase 4 order ablation, the two positive real-power searches fell from the isolated 50-million raw-heartbeat ceiling to 6.41 and 12.49 million raw heartbeats when order weakening supplied the required premises. The two false controls in the CLI paid about 4.5 and 7.8 seconds over the default with the full ranked stage enabled, with nearly the same cost when weakening was disabled. This points to retrieval and worker startup as separate integration costs. The hand-selected cases and single timings support no average-case estimate. [Phase 4 order experiment](#phase-4--weaken-local-strict-inequalities-during-premise-solving)
+
+**Disposition.** The benchmark variant is ready for a separate opt-in integration round. Park automatic scheduling until a broader, independently sourced suite measures coverage and cost on open goals, including whether a failed bridge leaves useful verified conditions. Rotate to Phase 3 on finite-map lookup after updates. Compare standard Lean rewriting with a bounded search that splits only on key equalities relevant to a particular query, starting with symbolic updates whose keys can alias.
+
+**Verification.** The full Lake build passed. The new theory module also checked at trust level zero with warnings treated as errors. The evaluated tactic, CLI and harness hashes match the frozen version.
+
+## Phase 3 · Query-directed lookup after finite-map updates
+
+**Gap and hypothesis.** In a chain of symbolic writes and erases, unknown aliasing leaves ordinary rewriting with nested conditionals. A lookup needs only tests of whether an update key equals its query, rather than an enumeration of equalities among all keys. Start with Lean's standard `Std.HashMap` lookup laws and compare with ordinary and contextual `simp only` using those same laws, plus Grind. Keep the approach for further study if it closes fresh symbolic identities that rewriting leaves open within the same budget. If it provides no extra coverage or its branching cost grows without a useful advantage, park it. [Implementation](../Helianthus/Search/FiniteMap.lean)
+
+The prototype rewrites lookups after insertion and erasure into key tests. It selects the outer test on the left or right of the remaining lookup equality and splits both expressions together. Each branch simplifies with its new local fact. Hit branches can discard shadowed updates. Residual leaves try reflexivity or substitution followed by contradiction. A single 64-split budget covers the entire tree. Results replay in Lean against the original statement. The first benchmark uses `HashMap Nat Nat`, with a symbolic base map, keys, and values. It also includes false controls where keys may alias and a true goal with a residual arithmetic obligation. [Benchmark and oracle proofs](../benchmarks/finite_map_lookup.py)
+
+| Forward goal | Rewrite | Contextual rewrite | Grind | Query splits |
+| --- | --- | --- | --- | --- |
+| Latest write shadows the earlier write | Open | Proved | Proved | Proved, 1 |
+| Erase and insert at distinct keys commute at the query | Open | Open | Proved | Proved, 2 |
+| Reversed same-value writes, 2 keys | Open | Open | Proved | Proved, 1 |
+| Reversed same-value writes, 4 keys | Open | Open | Heartbeat limit | Proved, 3 |
+| Reversed same-value writes, 8 keys | Open | Open | 30-second timeout | Proved, 7 |
+| Lookup of a value computed with addition | Open | Open | Proved | Open |
+| Erase and insert with possible aliasing | Open | Open | Open | Open |
+| Distinct-value writes with possible aliasing | Open | Open | Open | Open |
+
+Query splitting verified five of six true goals. Grind verified four, including the computed-value control that query splitting missed. Plain and contextual rewriting verified zero and one respectively. All ten complete forward proofs passed independent replay. Separately checked witnesses refute both aliasing controls. On the three shared successes, query splitting used 8.6%, 7.4%, and 2.0% of Grind's tactic heartbeats respectively. Contextual rewriting was cheaper for overwrite and generated a 168 KB certificate compared with 387 KB for splitting. The four- and eight-key reversal proofs used 0.67 and 2.03 million raw heartbeats and produced certificates of 1.19 MB and 3.46 MB. The reversed chains are one generated family, so their scaling does not establish behavior on arbitrary mixed updates. [Raw results](../results/finite-map-lookup-phase3.jsonl)
+
+**Disposition.** Advance the prototype to a bounded Phase 4 round. First test whether factoring branches that yield the same lookup value reduces proof size and replay work. Use fresh chains with interleaved inserts and erases, plus distinct-value controls, to check that any reductions survive beyond the same-value reversal family. Retain contextual rewriting and Grind as baselines.
+
+**Verification.** The full Lake build and all 32 search runs completed. The independent checker replayed all eight oracles and all ten complete search proofs. A direct trust-level-zero check with warnings treated as errors also passed for the two symbolic probes.
+
+## Phase 4 · Group finite-map updates that return the same value
+
+**Hypothesis and protocol.** After rewriting a lookup, consecutive tests that return the same result can be treated as one disjunction. This can avoid separate proofs of the same hit branch. A Lean theorem rewrites two adjacent equal-result tests into a guarded hit and a common miss. The grouped tactic then uses Lean's ordered disjunction rewrites to align equivalent orders before splitting. An erase contributes `none` as its hit value. Grouping preserves the relative order of tests with different results. Compare the grouped tactic with the original splitter, ordinary and contextual rewriting, and Grind using the same process, heartbeat, and split budgets as Phase 3. Record split counts, raw tactic heartbeats, certificate size, and independent kernel replay cost. [Implementation](../Helianthus/Search/FiniteMap.lean)
+
+The experiment includes a reversal anchor, fresh mixed chains with two and three reordered runs, and two fresh shadowing cases. The distinct-value shadowing case contains an earlier write of a different value at the repeated key. False controls reorder across a result boundary or reverse writes of different values with potential aliases. Independent proofs establish the labels before scoring. [Harness](../benchmarks/finite_map_lookup.py)
+
+| Forward goal | Query splits | Grouped splits | Certificate bytes, original → grouped | Kernel declaration check, original → grouped |
+| --- | --- | --- | --- | --- |
+| Reversed writes, 4 keys | Proved, 3 | Proved, 0 | 1,191,092 → 698,223 | 26.4 → 15.1 ms |
+| Mixed insert and erase runs | Proved, 3 | Proved, 0 | 1,128,365 → 596,898 | 25.2 → 14.1 ms |
+| Mixed runs with two written values | Proved, 5 | Proved, 0 | 1,991,715 → 961,401 | 47.6 → 21.2 ms |
+| Shadowed write of the same value | Proved, 2 | Open | — | — |
+| Shadowed write of a distinct value | Proved, 2 | Open | — | — |
+| Cross-run reorder with possible aliasing | Open | Open | — | — |
+| Distinct-value reorder with possible aliasing | Open | Open | — | — |
+
+On the two fresh reordered mixed chains, grouping cut certificate bytes by 47% and 52%. It used about 55% and 43% of the original tactic heartbeats respectively. The displayed replay times measure only the declaration check, once per certificate. Ordinary and contextual rewriting and Grind left all seven forward goals open under the shared limits. All eight successful searches and all seven label proofs passed independent replay. [Raw results](../results/finite-map-grouped-phase4.jsonl)
+
+Grouping lost two original successes. In the same-value shadowing case, a branch acquired `¬(a = q ∨ c = q)`, then split on an older occurrence of `a = q`. After substitution the context contained `¬(q = q ∨ c = q)`, which the leaf tactic did not recognize as contradictory. The grouped miss implies both atomic misses, but the tactic currently keeps only the combined proposition. Grouping remains experimental.
+
+**Next experiment.** Propagate atomic misses from a negated disjunction using Lean proofs. Compare with grouping alone and the original splitter on these regressions and fresh shadowed chains with aliasing. Measure whether the propagation restores coverage and how much it costs on open goals.
+
+**Verification.** The full Lake build and all 35 comparison runs completed. A focused rerun after limiting disjunctive guards to the grouped tactic reproduced the mixed-run success and the shadowing regression.
+
+## Phase 4 · Propagate individual misses from grouped map lookups
+
+**Hypothesis and protocol.** A miss on a grouped test `p ∨ q` supplies checked proofs of both `¬p` and `¬q`. Recursively project the negated disjunction into its leaf inequalities and add them only in the miss branch. The regular lookup simplifier can then remove an older update at a key already ruled out. Keep the original splitter and grouping without propagation as comparison arms with the same 64-split, 200,000-heartbeat and 30-second limits. The propagation arm changes only the miss-branch context. [Implementation](../Helianthus/Search/FiniteMap.lean)
+
+Recheck the two shadowing regressions and a zero-split grouping success. Test fresh chains with a shadowed erase and a four-key group above a shadowed write. Retain a true computed-value goal with a residual arithmetic obligation and two false alias controls. One false control differs only when the newer group misses, so it exercises propagation before the search reaches an unproved equality. [Benchmark and oracles](../benchmarks/finite_map_lookup.py)
+
+| Forward goal | Query splits | Grouped splits | With miss propagation | Certificate bytes, original → propagation |
+| --- | --- | --- | --- | --- |
+| Mixed runs with two written values | Proved, 5 | Proved, 0 | Proved, 0 | 1,991,715 → 961,401 |
+| Shadowed write of the same value | Proved, 2 | Open | Proved, 1 | 865,122 → 685,025 |
+| Shadowed write of a distinct value | Proved, 2 | Open | Proved, 1 | 865,459 → 685,352 |
+| Fresh shadowed erase | Proved, 3 | Open | Proved, 1 | 1,275,831 → 933,856 |
+| Fresh shadowed write under a four-key group | Proved, 4 | Open | Proved, 1 | 1,744,238 → 1,267,949 |
+| Computed value when the group misses | Open | Open | Open | — |
+| Unshadowed write when the group misses | Open | Open | Open | — |
+| Cross-run aliasing | Open | Open | Open | — |
+
+Propagation restored both regressions and proved both fresh shadowing cases. The fresh certificates were 27% smaller than the original splitter's, and their independent kernel declaration checks fell from 30.7 to 24.6 ms and from 40.0 to 30.6 ms in single runs. The zero-split anchor retained its certificate size and tactic heartbeat count. On the three open controls, propagation added about 37,500, 3,500, and zero raw tactic heartbeats over grouping alone. These cases establish a benefit within symbolic lookup chains, with arithmetic in stored values still a limitation. [Raw results](../results/finite-map-propagation-phase4.jsonl)
+
+**Disposition.** Advance grouped splitting with miss propagation to Phase 5. The grouping experiment reduced certificates on reordered mixed chains. The propagation experiment repaired the observed coverage loss and reduced split count on fresh cases. Analyze the lookup semantics, the validity of the grouping and miss rules, and the fragment where search is complete under an adequate split budget. Include replay-size tradeoffs and distinguish structurally bounded proof search from bounds on arbitrary simplifier work. The evaluated tactic's SHA-256 is `b9841ae39a355d663ee7fd246aa3caba5bd58150bbb52625140a25604f31c8e4`. It remains outside the CLI portfolio.
+
+**Verification.** The full Lake build passed. The harness completed 24 searches, replayed 11 successful search certificates and independently verified all eight case oracles.
+
+## Phase 5 · Grouped finite-map lookup and miss propagation
+
+**Frozen variant.** Analyze `finite_map_lookup_propagate 64` on Lean v4.36.0. The tactic SHA-256 is `b9841ae39a355d663ee7fd246aa3caba5bd58150bbb52625140a25604f31c8e4`. The benchmark harness SHA-256 is `a29f300dce27bf3687fce77ecf93b76f746346798f46cda837fddffdc02433a2`. This phase adds a reference theory module. [Tactic](../Helianthus/Search/FiniteMap.lean) · [Comparison harness](../benchmarks/finite_map_lookup.py)
+
+**Lookup semantics and soundness.** An update is a key and an optional result, with `none` denoting erase. A newest-first chain returns the first matching update and otherwise reads the base map. Lean proves that this interpretation is exactly `Std.HashMap` lookup after applying the chain under the library's equality and hashing assumptions. A contiguous run with an identical result can be represented by one any-match test. Lean proves that any permutation inside this run preserves the lookup, that a failed run rules out every key in it, and that any older update at a ruled-out key can be skipped. These rules also apply when the common result is `none`. A reorder across different results has no such guarantee. The tactic builds proofs using the imported lookup lemmas, case analysis, simplifier rewrites, and explicit disjunction projections. The benchmark independently replays the resulting Lean expression against the original statement and checks its axiom dependencies. The theory formalizes the lookup denotation and local rules, with no model of Lean's simplifier or term serialization. [Lean theory](../Helianthus/Theory/FiniteMap.lean) · [Certificate checker](../Helianthus/Benchmark/Check.lean)
+
+**Bounded coverage.** The reference procedure exhaustively splits on a finite set of distinct key symbols at a fixed query. It assumes the two base lookup results and stored results can be compared at the leaves. Lean proves that it accepts exactly when the two modeled chains agree under all Boolean assignments to the query tests. Any concrete key instantiation induces such an assignment, including when distinct symbols denote the same key. The theory proves this transfer to actual map lookups. An arbitrary Boolean assignment can violate relationships among the concrete keys. Lean checks an example where a pair of abstract tests may disagree even though their concrete tests coincide. Exhaustive acceptance is sufficient for concrete equality. Exhaustive rejection alone does not refute a concrete goal. Assumptions that restrict aliasing require ruling out the infeasible branches.
+
+For the experimental tactic, coverage is conditional on each branch exposing a recognized outer guard or reaching a leaf discharged by the existing simplifier, reflexivity or contradiction. The chosen group can rule out many old writes in a single miss branch. A hit on a disjunction cannot in general identify which key hit. Terminal arithmetic, different opaque base lookups and equalities requiring unrecognized rewriting remain outside the guarantee. The reference split theorem does not establish that the tactic chooses the same schedule or solves all identities in its input syntax.
+
+**Termination and cost.** The full reference tree has exactly `2^n - 1` internal splits for `n` query bits, proved in Lean. An exhaustive tree on six bits uses 63 splits, and one on seven uses 127. Evaluating the two reference chains at each leaf costs at most one test per update plus the final result comparison. The tactic shares one counter across both children and visits at most `2B + 1` branch states under a budget of `B` splits, if each simplifier and leaf invocation terminates. Heartbeat, memory and wall-clock limits bound the worker separately. Search follows a depth-first schedule with at most `B` split frames and no global table of explored states. The live proof state can retain solved siblings and local facts and is not bounded by depth alone.
+
+For a failed group with `k` leaf tests, propagation traverses the disjunction once and produces `k` local proofs. A serialized expression can repeat projection prefixes. For example, independently printing every path down a skewed disjunction tree can take quadratic total path length. The split bound alone therefore gives no useful linear bound on certificate bytes or replay time. Both depend on simplifier proof terms, lookup expressions and how the exporter represents shared subterms. The previous experiments showed reductions on reordered runs and shadowing, with larger certificates still possible as chains grow. Single-run check times document those examples without an average-case guarantee. [Grouping experiment](#phase-4--group-finite-map-updates-that-return-the-same-value) · [Propagation experiment](#phase-4--propagate-individual-misses-from-grouped-map-lookups)
+
+**Disposition.** Ready for a separate opt-in integration round. Park default scheduling until independently sourced map goals establish that the gain transfers beyond the constructed chains, with acceptable search and replay costs on open goals. Rotate to Phase 3 on constructing witnesses for minima of finite candidate collections. Start with symbolic nonempty lists and compare carrying a checked witness through a scan with simplification and general search on membership and optimality obligations.
+
+**Verification.** The full Lake build passed. The theory also checked at trust level zero with warnings treated as errors. The frozen tactic and harness hashes match the Phase 4 versions.

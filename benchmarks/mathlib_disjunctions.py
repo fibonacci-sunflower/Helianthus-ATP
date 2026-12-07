@@ -11,13 +11,14 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from atp import LEAN, LOOKUP_SOLVERS, PORTFOLIO, PROOF_IMPORTS, run, run_lean, search
+from atp import LEAN, LOOKUP_SOLVERS, PORTFOLIO, PROOF_IMPORTS, TACTICS, run, run_lean, search
 
 MODULES = {
     "core": None,
     "prime": "Mathlib.Data.Nat.Prime.Infinite",
     "set": "Mathlib.Data.Set.Basic",
     "irrational": "Mathlib.NumberTheory.Real.Irrational",
+    "rpow": "Mathlib.Analysis.SpecialFunctions.Pow.Real",
     "image": "Mathlib.Data.Set.Image",
 }
 MATHLIB_REVISION = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
@@ -28,6 +29,62 @@ CASES = (
      True, "intro s t u; exact Or.inr (Set.inter_union_distrib_left s t u)"),
     ("irrational-right", "Irrational (Real.sqrt 1) ∨ Irrational (Real.sqrt 2)",
      True, "exact Or.inr irrational_sqrt_two"),
+    ("irrational-sqrt-three", "Irrational (Real.sqrt 3)",
+     True, "apply Nat.Prime.irrational_sqrt\ndecide"),
+    ("irrational-sqrt-six", "Irrational (Real.sqrt 6)",
+     True, "apply irrational_sqrt_ofNat_iff.mpr\ndecide +kernel"),
+    ("irrational-sqrt-four", "Irrational (Real.sqrt 4)",
+     False, "intro h\nexact (irrational_sqrt_ofNat_iff.mp h) ⟨2, rfl⟩"),
+    ("irrational-symbolic-sqrt",
+     "∀ z lo : Int, 0 ≤ lo → lo < z → ¬IsSquare z → Irrational (Real.sqrt (z : Real))",
+     True, """intro z lo h₀ hlt hn
+exact (irrational_sqrt_intCast_iff_of_nonneg (by omega : 0 ≤ z)).mpr hn"""),
+    ("irrational-symbolic-transcendental",
+     "∀ x : Real, Transcendental ℚ x → Irrational x",
+     True, "intro x h; exact h.irrational"),
+    ("irrational-symbolic-missing-sign",
+     "∀ z : Int, ¬IsSquare z → Irrational (Real.sqrt (z : Real))",
+     False, """intro claim
+have bad := claim (-1) (by decide +kernel)
+have eq : Real.sqrt ((-1 : Int) : Real) = 0 :=
+  Real.sqrt_eq_zero_of_nonpos (by norm_num)
+exact not_irrational_zero (eq ▸ bad)"""),
+    ("image-symbolic-local-injective",
+     "∀ (f : Nat → Nat) (s t : Set Nat), "
+     "(∀ x ∈ t, ∀ y ∈ s, f x = f y → x = y) → f '' (s ∩ t) = f '' s ∩ f '' t",
+     True, "intro f s t h; exact Set.image_inter_on h"),
+    ("image-ranked-sdiff",
+     "∀ (f : Nat → Nat) (s t : Set Nat), Function.Injective f → f '' (s \\ t) = f '' s \\ f '' t",
+     True, "intro f s t hf; exact Set.image_sdiff hf s t"),
+    ("image-ranked-subset-range",
+     "∀ (f : Nat → Nat) (s : Set Nat), s ⊆ Set.range f → f '' (f ⁻¹' s) = s",
+     True, "intro f s hs; exact Set.image_preimage_eq_of_subset hs"),
+    ("irrational-ranked-sqrt-mul",
+     "∀ x y : Real, 0 ≤ x → Real.sqrt (x * y) = Real.sqrt x * Real.sqrt y",
+     True, "intro x y hx; exact Real.sqrt_mul hx y"),
+    ("irrational-ranked-sqrt-div-positive",
+     "∀ x y : Real, 0 < y → Real.sqrt (x / y) = Real.sqrt x / Real.sqrt y",
+     True, "intro x y hy; exact Real.sqrt_div' x hy.le"),
+    ("irrational-ranked-sqrt-mul-unconditional",
+     "∀ x y : Real, Real.sqrt (x * y) = Real.sqrt x * Real.sqrt y",
+     False, """intro claim
+have bad := claim (-1) (-1)
+norm_num [Real.sqrt_eq_zero_of_nonpos (by norm_num : (-1 : Real) ≤ 0)] at bad"""),
+    ("irrational-order-sqrt-zero",
+     "∀ x : Real, x < 0 → Real.sqrt x = 0",
+     True, "intro x hx; exact Real.sqrt_eq_zero_of_nonpos hx.le"),
+    ("irrational-order-sqrt-zero-missing",
+     "∀ x : Real, Real.sqrt x = 0",
+     False, "intro h; simpa using h 1"),
+    ("irrational-order-bernoulli",
+     "∀ x : Real, -1 < x → Real.sqrt (1 + x) ≤ 1 + x / 2",
+     True, "intro x hx; exact Real.sqrt_one_add_le hx.le"),
+    ("rpow-order-mul",
+     "∀ x y z : Real, 0 < x → x ^ (y * z) = (x ^ y) ^ z",
+     True, "intro x y z hx; exact Real.rpow_mul hx.le y z"),
+    ("rpow-order-div",
+     "∀ x y z : Real, 0 < x → 0 < y → (x / y) ^ z = x ^ z / y ^ z",
+     True, "intro x y z hx hy; exact Real.div_rpow hx.le hy.le z"),
     ("prime-reversed-bound", "∀ n : Nat, (∃ p, p ≤ n ∧ Nat.Prime p) ∨ False",
      False, """intro claim
 rcases claim 0 with ⟨p, bound, prime⟩ | impossible
@@ -195,6 +252,7 @@ def check_case(directory, case, positive, script, timeout):
 
 def main():
     former = [name for name in PORTFOLIO if name not in LOOKUP_SOLVERS]
+    disjunction_portfolio = [*former, "disjunction-direct", "disjunction-library"]
     general = [*former, "disjunction-library"]
     portfolios = {
         "former": former,
@@ -202,14 +260,23 @@ def main():
         "early-isolated": [*former[:2], "disjunction-library", *former[2:]],
         "lookup-only": ["disjunction-library"],
         "direct-only": ["disjunction-direct"],
-        "direct-first": [*former, "disjunction-direct", "disjunction-library"],
-        "gated-direct-first": [*former, "disjunction-direct", "disjunction-library"],
+        "direct-first": disjunction_portfolio,
+        "gated-direct-first": disjunction_portfolio,
+        "production": PORTFOLIO,
+        "production-kernel": [*former, "decide-kernel", "library-direct", "disjunction-library"],
+        "production-premises": [*former, "library-direct", "library-premises", "disjunction-library"],
+        "production-ranked-premises": [*former, "library-direct", "library-premises", "disjunction-library"],
+        "premises-only": ["library-premises"],
+        "ranked-premises-only": ["library-premises"],
+        "ranked-order-only": ["library-premises"],
+        "production-ranked-order": [*former, "library-direct", "library-premises", "disjunction-library"],
+        "grind-only": ["grind"],
         "gated-general": general,
-        "set-refute": ["set-counterexample", *PORTFOLIO],
-        "set-refute-swap": ["set-counterexample-swap", *PORTFOLIO],
-        "set-refute-three": ["set-counterexample-three", *PORTFOLIO],
-        "set-refute-direct": ["set-counterexample-direct", *PORTFOLIO],
-        "gated-set-refute": PORTFOLIO,
+        "set-refute": ["set-counterexample", *disjunction_portfolio],
+        "set-refute-swap": ["set-counterexample-swap", *disjunction_portfolio],
+        "set-refute-three": ["set-counterexample-three", *disjunction_portfolio],
+        "set-refute-direct": ["set-counterexample-direct", *disjunction_portfolio],
+        "gated-set-refute": disjunction_portfolio,
     }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mathlib_root", type=Path)
@@ -253,12 +320,20 @@ def main():
                     solver=solvers, timeout=args.timeout, heartbeats=200_000,
                     max_nat=32 if args.full_cli else 0, imports=imports,
                     output_dir=work / "proofs", lean_source=False,
-                    gate_lookup=mode.startswith("gated-") or uses_set_refuter,
+                    gate_lookup=mode.startswith(("production", "gated-")) or uses_set_refuter,
                     set_refutation=mode == "gated-set-refute",
                 )
                 rss = work / "rss.txt"
                 command = ["/usr/bin/time", "-a", "-o", str(rss), "-f", "rss_kib %M", *LEAN]
-                with patch("atp.LEAN", command if args.measure_rss else LEAN):
+                tactic_overrides = {"decide-kernel": "change atp_target\ndecide +kernel"}
+                if mode in {"production-ranked-premises", "ranked-premises-only"}:
+                    tactic_overrides["library-premises"] = "atp_library_premises_ranked"
+                if mode in {"production-ranked-order", "ranked-order-only"}:
+                    tactic_overrides["library-premises"] = "atp_library_premises_ranked_order"
+                with (
+                    patch("atp.LEAN", command if args.measure_rss else LEAN),
+                    patch.dict(TACTICS, tactic_overrides),
+                ):
                     if args.full_cli:
                         started = time.perf_counter()
                         result, exit_code = run(statement, config)

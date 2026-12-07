@@ -231,8 +231,43 @@ class PlaygroundTest(unittest.TestCase):
                                          *options, exit_code=0)
                     found = report["statement_search"]
                     self.assertEqual(report["result"], "proved")
-                    self.assertEqual(found["solver"], solver or "disjunction-direct")
+                    self.assertEqual(found["solver"], solver or "library-direct")
                     self.replay(found, output)
+
+    def test_library_lookup_proves_standalone_theorem_and_conjunction(self):
+        module = "Helianthus.Benchmark.LibraryLookupCases"
+        known = "Helianthus.LibraryLookupCases.Known"
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            for statement in (known, f"{known} ∧ 1 = 1", f"True → ({known} ∧ {known})", f"{known} ↔ True"):
+                with self.subTest(statement=statement):
+                    report = self.search(output, "--import", module, "--statement", statement, exit_code=0)
+                    self.assertEqual(report["result"], "proved")
+                    self.assertEqual(report["statement_search"]["solver"], "library-direct")
+                    self.replay(report["statement_search"], output)
+            disabled = self.search(output, "--import", module, "--statement", known,
+                                   "--no-library-lookup", exit_code=1)
+            self.assertFalse(disabled["library_lookup"])
+            self.assertFalse(set(disabled["solvers"]) & {"library-direct", "disjunction-direct", "disjunction-library"})
+            other = "Helianthus.LibraryLookupCases.Other"
+            partial = self.search(output, "--import", module, "--statement", f"{known} ∧ {other}",
+                                  "--solver", "library-direct", exit_code=1)
+            condition = partial["statement_search"]["conditional"]
+            self.assertEqual(condition["condition"], other)
+            self.assertEqual(condition["solver"], "library conjunction")
+            self.replay(condition, output)
+
+    def test_library_application_discharges_a_symbolic_premise(self):
+        module = "Helianthus.Benchmark.LibraryLookupCases"
+        statement = "∀ n : Nat, n ≤ 4 → Helianthus.LibraryLookupCases.UnderBound n"
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            report = self.search(output, "--import", module, "--statement", statement,
+                                 "--solver", "library-premises", exit_code=0)
+            proof = report["statement_search"]
+            self.assertEqual(proof["solver"], "library-premises")
+            self.assertEqual(proof["library_bridge"], "Helianthus.LibraryLookupCases.underBound")
+            self.replay(proof, output)
 
     def test_lookup_gate_keeps_quantified_disjunction_and_skips_its_negation(self):
         module = "Helianthus.Benchmark.LibraryLookupCases"
