@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SOURCE = """import ATPResearch.Search.JointInduction
+SOURCE = """import Helianthus.Search.JointInduction
 
 set_option linter.unusedSimpArgs false
 
@@ -190,15 +190,15 @@ example (n : Nat) : identityLeft n = n := by induct_auto_symbolic
 example (n : Nat) : raised n = n + 4 := by induct_auto_symbolic
 """
 
-NORMALIZATION_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointNormalizationCases
+NORMALIZATION_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointNormalizationCases
 
-open ATPResearch.JointNormalizationCases
+open Helianthus.JointNormalizationCases
 open Lean Elab Tactic
 
 local elab "test_affine" : tactic => withMainContext do
   let predecessor ← Lean.Meta.getFVarFromUserName `n
-  unless ← ATPResearch.AffineNormalization.prove (← getMainGoal) predecessor.fvarId! do
+  unless ← Helianthus.AffineNormalization.prove (← getMainGoal) predecessor.fvarId! do
     throwError "affine normalization declined the goal"
 
 example (n : Nat) : (3 * n + 4) - (n + n) = n + 4 := by test_affine
@@ -220,10 +220,10 @@ example (n : Nat) : (guardedA n = n + 3) ∧ True := by
 example (n : Nat) : crossingA n = n + 1 := by induct_auto_normalize
 """
 
-SUCCESSOR_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointSuccessorCases
+SUCCESSOR_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointSuccessorCases
 
-open ATPResearch.JointSuccessorCases
+open Helianthus.JointSuccessorCases
 set_option linter.unusedSimpArgs false
 
 example (n : Nat) : (directA n = n + n + 1) ∧ True := by
@@ -243,10 +243,10 @@ example (n : Nat) : (crossingA n = n + n + 2) ∧ True := by
 example (n : Nat) : plain n = n + n := by induct_auto_narrow
 """
 
-SCHEDULE_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointScheduleCases
+SCHEDULE_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointScheduleCases
 
-open ATPResearch.JointScheduleCases
+open Helianthus.JointScheduleCases
 set_option linter.unusedSimpArgs false
 
 example (n : Nat) : cycleA n = n + n + (n + n) + 3 := by induct_auto_joint_first
@@ -261,11 +261,11 @@ example (n : Nat) : oneWay n = walk n := by induct_auto_joint_first
 example (n : Nat) : forwarding n = n + n + n := by induct_auto_joint_first
 """
 
-CANCELLATION_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointCancellationCases
-import ATPResearch.Benchmark.JointScheduleCases
+CANCELLATION_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointCancellationCases
+import Helianthus.Benchmark.JointScheduleCases
 
-open ATPResearch.JointCancellationCases
+open Helianthus.JointCancellationCases
 set_option linter.unusedSimpArgs false
 
 example (n : Nat) : (erasedA n = n + n + 4) ∧ True := by
@@ -282,15 +282,15 @@ example (n : Nat) : (restoreA n = n + n + 4) ∧ True := by
 
 example (n : Nat) : crossingA n = 2 + n + (n + n) := by induct_auto_cancel
 
-example (n : Nat) : ATPResearch.JointScheduleCases.cancelledA n = n + n + 2 := by
+example (n : Nat) : Helianthus.JointScheduleCases.cancelledA n = n + n + 2 := by
   induct_auto_cancel
 """
 
-ROOT_PROOF_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointRootCases
-import ATPResearch.Benchmark.JointScheduleCases
+ROOT_PROOF_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointRootCases
+import Helianthus.Benchmark.JointScheduleCases
 
-open ATPResearch.JointRootCases
+open Helianthus.JointRootCases
 set_option linter.unusedSimpArgs false
 
 example (n : Nat) : (carryA n = 3 + (n + n) + 2 * n) ∧ True := by
@@ -305,24 +305,24 @@ example (n : Nat) : (branchA n = 5 * n + 6) ∧ True := by
 
 example (n : Nat) : fallbackA n = 7 * n + 2 := by induct_auto_root
 
-example (n : Nat) : ATPResearch.JointScheduleCases.cancelledA n = n + n + 2 := by
+example (n : Nat) : Helianthus.JointScheduleCases.cancelledA n = n + n + 2 := by
   induct_auto_root
 """
 
-HELPER_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointHelperCases
-import ATPResearch.Benchmark.JointRootCases
-import ATPResearch.Benchmark.JointCancellationCases
+HELPER_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointHelperCases
+import Helianthus.Benchmark.JointRootCases
+import Helianthus.Benchmark.JointCancellationCases
 
-open ATPResearch.JointHelperCases
+open Helianthus.JointHelperCases
 set_option linter.unusedSimpArgs false
 
-example (n : Nat) : (ATPResearch.JointRootCases.fallbackA n = 7 * n + 2) ∧ True := by
+example (n : Nat) : (Helianthus.JointRootCases.fallbackA n = 7 * n + 2) ∧ True := by
   constructor
   · induct_auto_root_unfold
   · trivial
 
-example (n : Nat) : ATPResearch.JointCancellationCases.restoreA n = n + n + 4 := by
+example (n : Nat) : Helianthus.JointCancellationCases.restoreA n = n + n + 4 := by
   induct_auto_root_unfold
 
 example (n : Nat) : chainA n = 6 * n + 8 := by induct_auto_root_unfold
@@ -343,11 +343,11 @@ end
 example (n : Nat) : sharedA n = 4 * n + 4 := by induct_auto_root_rewrite
 """
 
-CONVERSION_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.JointHelperCases
-import ATPResearch.Benchmark.JointConversionCases
+CONVERSION_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.JointHelperCases
+import Helianthus.Benchmark.JointConversionCases
 
-open ATPResearch.JointHelperCases ATPResearch.JointConversionCases
+open Helianthus.JointHelperCases Helianthus.JointConversionCases
 set_option linter.unusedSimpArgs false
 
 example (n : Nat) : (strideA n = 4 * n + 2) ∧ True := by
@@ -362,11 +362,11 @@ example (n : Nat) : repeatA n = 4 * n + 4 := by induct_auto_root_composed
 """
 
 
-EARLY_ROOT_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatValidationCases
-import ATPResearch.Benchmark.JointRootCases
+EARLY_ROOT_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatValidationCases
+import Helianthus.Benchmark.JointRootCases
 
-open ATPResearch.MutualNatValidationCases ATPResearch.JointRootCases
+open Helianthus.MutualNatValidationCases Helianthus.JointRootCases
 set_option linter.unusedSimpArgs false
 
 example (n : Nat) : (doubleReassociated n = n + n) ∧ True := by
@@ -396,11 +396,11 @@ example (n : Nat) : zeroLeft n = 0 := by induct_auto_root_early
 """
 
 
-PERIODIC_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatValidationCases
-import ATPResearch.Benchmark.MutualNatPeriodicCases
+PERIODIC_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatValidationCases
+import Helianthus.Benchmark.MutualNatPeriodicCases
 
-open ATPResearch.MutualNatValidationCases ATPResearch.MutualNatPeriodicCases
+open Helianthus.MutualNatValidationCases Helianthus.MutualNatPeriodicCases
 
 example (n : Nat) : (evenIndicator n = 1 - n % 2) ∧ True := by
   constructor
@@ -420,15 +420,15 @@ example (n : Nat) : ∃ k, k = n := by
 """
 
 
-TRANSITION_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatPeriodicCases
-import ATPResearch.Benchmark.MutualNatTransitionCases
-import ATPResearch.Benchmark.MutualNatSamplingCases
-import ATPResearch.Benchmark.Export
+TRANSITION_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatPeriodicCases
+import Helianthus.Benchmark.MutualNatTransitionCases
+import Helianthus.Benchmark.MutualNatSamplingCases
+import Helianthus.Benchmark.Export
 
-open ATPResearch.MutualNatPeriodicCases ATPResearch.MutualNatTransitionCases
-open ATPResearch.MutualNatSamplingCases (rotor)
-open ATPResearch.ResidueTransition
+open Helianthus.MutualNatPeriodicCases Helianthus.MutualNatTransitionCases
+open Helianthus.MutualNatSamplingCases (rotor)
+open Helianthus.ResidueTransition
 
 example (n : Nat) : (nextPhase n = (n % 3 + 1) % 3) ∧ True := by
   constructor
@@ -478,10 +478,10 @@ example (n : Nat) : ∃ k, k = n := by
 """
 
 
-GUARD_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatGuardCases
+GUARD_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatGuardCases
 
-open ATPResearch.MutualNatGuardCases
+open Helianthus.MutualNatGuardCases
 
 example (n : Nat) : zeroRoot n = n % 4 := by induct_auto_periodic_zero
 
@@ -498,13 +498,13 @@ example (n : Nat) : ∃ k, k = n := by
   exact ⟨n, rfl⟩
 """
 
-HISTORY_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatHistoryCases
-import ATPResearch.Benchmark.MutualNatHistoryEightCases
+HISTORY_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatHistoryCases
+import Helianthus.Benchmark.MutualNatHistoryEightCases
 
-open ATPResearch.MutualNatHistoryCases
-open ATPResearch.MutualNatHistoryEightCases (turn)
-open ATPResearch.ResidueTransition
+open Helianthus.MutualNatHistoryCases
+open Helianthus.MutualNatHistoryEightCases (turn)
+open Helianthus.ResidueTransition
 
 def cycle : List Values := [⟨0, 0, 0⟩, ⟨1, 0, 0⟩, ⟨2, 0, 0⟩]
 
@@ -537,12 +537,12 @@ example (n : Nat) : ∃ k, k = n := by
   exact ⟨n, rfl⟩
 """
 
-TWO_BASE_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.ExternalNatCases
-import ATPResearch.Benchmark.MutualNatTwoBaseCases
+TWO_BASE_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.ExternalNatCases
+import Helianthus.Benchmark.MutualNatTwoBaseCases
 
-open ATPResearch.ExternalNatCases (fibTwoBaseLeft)
-open ATPResearch.MutualNatTwoBaseCases
+open Helianthus.ExternalNatCases (fibTwoBaseLeft)
+open Helianthus.MutualNatTwoBaseCases
 
 example (n : Nat) : fibTwoBaseLeft n = (if n % 3 = 2 then 0 else 1) := by
   induct_auto_periodic_two_base
@@ -573,12 +573,12 @@ example (n : Nat) : ∃ k, k = n := by
   exact ⟨n, rfl⟩
 """
 
-REMAINDER_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.ExternalNatCases
-import ATPResearch.Benchmark.MutualNatRemainderCases
+REMAINDER_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.ExternalNatCases
+import Helianthus.Benchmark.MutualNatRemainderCases
 
-open ATPResearch.ExternalNatCases (fibLeft)
-open ATPResearch.MutualNatRemainderCases
+open Helianthus.ExternalNatCases (fibLeft)
+open Helianthus.MutualNatRemainderCases
 
 example (n : Nat) : fibLeft n % 2 = (if n % 3 = 2 then 0 else 1) := by
   induct_auto_periodic_remainder
@@ -596,12 +596,12 @@ example (n : Nat) : ∃ k, k = n := by
   exact ⟨n, rfl⟩
 """
 
-PRODUCT_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatProductCases
-import ATPResearch.Benchmark.MutualNatRemainderCases
+PRODUCT_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatProductCases
+import Helianthus.Benchmark.MutualNatRemainderCases
 
-open ATPResearch.MutualNatProductCases
-open ATPResearch.MutualNatRemainderCases (subRoot)
+open Helianthus.MutualNatProductCases
+open Helianthus.MutualNatRemainderCases (subRoot)
 
 example (n : Nat) : (grow n % 7 = ([0, 1, 1, 2, 3] : List Nat).getD (n % 5) 0) ∧ True := by
   constructor
@@ -620,10 +620,10 @@ example (n : Nat) : ∃ k, k = n := by
   exact ⟨n, rfl⟩
 """
 
-CONDITIONAL_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatConditionalCases
+CONDITIONAL_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatConditionalCases
 
-open ATPResearch.MutualNatConditionalCases
+open Helianthus.MutualNatConditionalCases
 
 example (n : Nat) : choose n % 6 = ([2, 1, 3] : List Nat).getD (n % 3) 0 := by
   fail_if_success induct_auto_periodic_polynomial
@@ -655,10 +655,10 @@ example (n : Nat) : guardedLeft n % 3 = ([0, 1, 1, 2] : List Nat).getD (n % 4) 0
   induct_auto_periodic_conditional
 """
 
-RECURSIVE_GUARD_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatRecursiveGuardCases
+RECURSIVE_GUARD_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatRecursiveGuardCases
 
-open ATPResearch.MutualNatRecursiveGuardCases
+open Helianthus.MutualNatRecursiveGuardCases
 
 example (n : Nat) : choose n % 9 = ([4, 7, 5, 8, 6] : List Nat).getD (n % 5) 0 := by
   fail_if_success induct_auto_periodic_conditional
@@ -693,10 +693,10 @@ example (n : Nat) : guardedLeft n % 3 = ([0, 1, 1, 2] : List Nat).getD (n % 4) 0
   induct_auto_periodic_recursive_guard
 """
 
-LIFTED_MODULUS_SOURCE = """import ATPResearch.Search.JointInduction
-import ATPResearch.Benchmark.MutualNatLiftedModulusCases
+LIFTED_MODULUS_SOURCE = """import Helianthus.Search.JointInduction
+import Helianthus.Benchmark.MutualNatLiftedModulusCases
 
-open ATPResearch.MutualNatLiftedModulusCases
+open Helianthus.MutualNatLiftedModulusCases
 
 example (n : Nat) : choose n % 3 = ([2, 0, 2] : List Nat).getD (n % 3) 0 := by
   fail_if_success induct_auto_periodic_recursive_guard

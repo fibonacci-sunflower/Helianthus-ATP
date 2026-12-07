@@ -21,7 +21,7 @@ CASES = {
 SCHEDULE = (*PARTIAL_TACTICS, *(
     (f"refute instance {i}", f"atp_refute_at {i}\n{SIMPLIFY}") for i in range(2)
 ))
-IMPORTS = [*PROOF_IMPORTS, FIXTURE, "ATPResearch.Benchmark.PartialConditionTransfer"]
+IMPORTS = [*PROOF_IMPORTS, FIXTURE, "Helianthus.Benchmark.PartialConditionTransfer"]
 
 
 def run_source(directory, lines, *, allow_timeout=False):

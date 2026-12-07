@@ -59,7 +59,7 @@ class HornScheduleTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "CheckHorn.lean"
             source.write_text(
-                "import ATPResearch.Search.Horn\n\n"
+                "import Helianthus.Search.Horn\n\n"
                 "set_option linter.unusedVariables false\n\n" + "\n".join(examples),
                 encoding="utf-8",
             )

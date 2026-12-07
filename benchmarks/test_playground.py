@@ -15,10 +15,10 @@ from atp import DEFAULT_TIMEOUT, search
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = [sys.executable, str(ROOT / "atp.py"), "--json"]
-CLOCK = "ATPResearch.Benchmark.MutualNatPeriodicCases"
+CLOCK = "Helianthus.Benchmark.MutualNatPeriodicCases"
 PERIODIC = ["--import", CLOCK, "--solver", "induct-auto-periodic-table"]
-TRUE_TARGET = "∀ n : Nat, ATPResearch.MutualNatPeriodicCases.nextPhase n = (n % 3 + 1) % 3"
-FALSE_TARGET = "∀ n : Nat, ATPResearch.MutualNatPeriodicCases.drift n = n % 3"
+TRUE_TARGET = "∀ n : Nat, Helianthus.MutualNatPeriodicCases.nextPhase n = (n % 3 + 1) % 3"
+FALSE_TARGET = "∀ n : Nat, Helianthus.MutualNatPeriodicCases.drift n = n % 3"
 CONDITIONAL_TARGET = (
     "(∀ n : Nat, (n * n) % 3 ≠ 2) ∧ (∀ n : Nat, (n * n) % 4 ≠ 3) ∧ (∀ n : Nat, 0 + n = n)"
 )
@@ -118,9 +118,9 @@ class PlaygroundTest(unittest.TestCase):
     def test_lifted_modulus_proof_source_replays(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"
-            fixture = "ATPResearch.Benchmark.MutualNatLiftedModulusCases"
+            fixture = "Helianthus.Benchmark.MutualNatLiftedModulusCases"
             target = (
-                "∀ n : Nat, ATPResearch.MutualNatLiftedModulusCases.choose n % 3 = "
+                "∀ n : Nat, Helianthus.MutualNatLiftedModulusCases.choose n % 3 = "
                 "([2, 0, 2] : List Nat).getD (n % 3) 0"
             )
             report = self.search(
@@ -214,8 +214,8 @@ class PlaygroundTest(unittest.TestCase):
             self.replay(negation["conditional"], output)
 
     def test_library_lookup_reuses_untagged_theorem_on_either_disjunct(self):
-        module = "ATPResearch.Benchmark.LibraryLookupCases"
-        namespace = "ATPResearch.LibraryLookupCases"
+        module = "Helianthus.Benchmark.LibraryLookupCases"
+        namespace = "Helianthus.LibraryLookupCases"
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"
             cases = (
@@ -235,8 +235,8 @@ class PlaygroundTest(unittest.TestCase):
                     self.replay(found, output)
 
     def test_lookup_gate_keeps_quantified_disjunction_and_skips_its_negation(self):
-        module = "ATPResearch.Benchmark.LibraryLookupCases"
-        namespace = "ATPResearch.LibraryLookupCases"
+        module = "Helianthus.Benchmark.LibraryLookupCases"
+        namespace = "Helianthus.LibraryLookupCases"
         options = ("--import", module, "--solver", "disjunction-direct",
                    "--statement", f"∀ _ : Bool, {namespace}.Other ∨ {namespace}.Known")
         with tempfile.TemporaryDirectory() as temp:
@@ -288,10 +288,10 @@ class PlaygroundTest(unittest.TestCase):
             with self.subTest(solver=solver), tempfile.TemporaryDirectory() as temp:
                 output = Path(temp) / "proofs"
                 report = self.search(
-                    output, "--import", "ATPResearch.Benchmark.EquationalHelperScreenCases",
+                    output, "--import", "Helianthus.Benchmark.EquationalHelperScreenCases",
                     "--solver", solver, "--lean-source",
                     "--statement",
-                    "∀ xs : List Nat, ATPResearch.EquationalHelperScreenCases.headerAcc xs 0 = xs.sum",
+                    "∀ xs : List Nat, Helianthus.EquationalHelperScreenCases.headerAcc xs 0 = xs.sum",
                     exit_code=0,
                 )
                 self.assertEqual(report["result"], "disproved")
@@ -306,11 +306,11 @@ class PlaygroundTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"
             report = self.search(
-                output, "--import", "ATPResearch.Benchmark.EquationalRefutationScheduleCases",
+                output, "--import", "Helianthus.Benchmark.EquationalRefutationScheduleCases",
                 "--solver", "accumulator-counterexample-resumed", "--lean-source",
                 "--statement",
-                "∀ xs : List Nat, ATPResearch.EquationalNatAccumulatorCases.sumAcc xs 0 = "
-                "ATPResearch.EquationalRefutationScheduleCases.sumWithoutTwos xs",
+                "∀ xs : List Nat, Helianthus.EquationalNatAccumulatorCases.sumAcc xs 0 = "
+                "Helianthus.EquationalRefutationScheduleCases.sumWithoutTwos xs",
                 exit_code=0,
             )
             self.assertEqual(report["result"], "disproved")
@@ -325,10 +325,10 @@ class PlaygroundTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"
             report = self.search(
-                output, "--import", "ATPResearch.Benchmark.EquationalHelperScreenCases",
+                output, "--import", "Helianthus.Benchmark.EquationalHelperScreenCases",
                 "--solver", "accumulator-counterexample-forwarding", "--lean-source",
                 "--statement",
-                "∀ xs : List Nat, ATPResearch.EquationalHelperScreenCases.wrappedAcc xs 0 = xs.sum",
+                "∀ xs : List Nat, Helianthus.EquationalHelperScreenCases.wrappedAcc xs 0 = xs.sum",
                 exit_code=0,
             )
             self.assertEqual(report["result"], "disproved")
@@ -341,8 +341,8 @@ class PlaygroundTest(unittest.TestCase):
     def test_depth_two_counterexample_exports_compound_witness(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "proofs"
-            fixture = "ATPResearch.Benchmark.EquationalExternalRefutationCases"
-            namespace = "ATPResearch.EquationalExternalRefutationCases"
+            fixture = "Helianthus.Benchmark.EquationalExternalRefutationCases"
+            namespace = "Helianthus.EquationalExternalRefutationCases"
             report = self.search(
                 output, "--import", fixture,
                 "--solver", "accumulator-counterexample-depth-two", "--lean-source",

@@ -3,7 +3,7 @@
     "id": "mutual-nat-zero-left",
     "domain": "mutual-nat-direct",
     "family": "lean-realization-zero-pair",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.zeroLeft n = 0",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.zeroLeft n = 0",
     "function": "zeroLeft",
     "simp": ["zeroLeft", "zeroRight"],
     "source": "Lean v4.36.0 tests/elab/realizations_enabled_before.lean, first structural mutual block, derived zero invariant"
@@ -12,7 +12,7 @@
     "id": "mutual-nat-zero-right",
     "domain": "mutual-nat-direct",
     "family": "lean-realization-zero-pair",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.zeroRight n = 0",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.zeroRight n = 0",
     "function": "zeroRight",
     "simp": ["zeroLeft", "zeroRight"],
     "source": "Lean v4.36.0 tests/elab/realizations_enabled_before.lean, first structural mutual block, derived zero invariant"
@@ -21,7 +21,7 @@
     "id": "mutual-nat-even",
     "domain": "mutual-nat-encoding",
     "family": "isabelle-functions-parity",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.evenIndicator n = 1 - n % 2",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.evenIndicator n = 1 - n % 2",
     "function": "evenIndicator",
     "simp": ["evenIndicator", "oddIndicator"],
     "source": "Isabelle2025-2 Functions tutorial §5.1, even_odd_mod2, numerical Boolean encoding"
@@ -30,7 +30,7 @@
     "id": "mutual-nat-odd",
     "domain": "mutual-nat-encoding",
     "family": "isabelle-functions-parity",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.oddIndicator n = n % 2",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.oddIndicator n = n % 2",
     "function": "oddIndicator",
     "simp": ["evenIndicator", "oddIndicator"],
     "source": "Isabelle2025-2 Functions tutorial §5.1, even_odd_mod2, numerical Boolean encoding"
@@ -39,7 +39,7 @@
     "id": "mutual-nat-double-original",
     "domain": "nat-nonmutual-control",
     "family": "tip-prod-double",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.double n = n + n",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.double n = n + n",
     "function": "double",
     "simp": ["double"],
     "source": "TIP prod/prop_01.smt2, translated directly to Lean Nat"
@@ -48,7 +48,7 @@
     "id": "mutual-nat-double-alternating",
     "domain": "mutual-nat-alternating",
     "family": "tip-prod-double",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.doubleAlternating n = n + n",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.doubleAlternating n = n + n",
     "function": "doubleAlternating",
     "simp": ["doubleAlternating", "doubleOther"],
     "source": "TIP prod/prop_01.smt2, alternating-state implementation"
@@ -57,7 +57,7 @@
     "id": "mutual-nat-double-residue",
     "domain": "mutual-nat-cancellation",
     "family": "tip-prod-double",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.doubleWithResidue n = n + n",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.doubleWithResidue n = n + n",
     "function": "doubleWithResidue",
     "simp": ["doubleWithResidue", "residue"],
     "source": "TIP prod/prop_01.smt2, cancelling residue state implementation"
@@ -66,7 +66,7 @@
     "id": "mutual-nat-double-reassociated",
     "domain": "mutual-nat-cancellation",
     "family": "tip-prod-double",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatValidationCases.doubleReassociated n = n + n",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatValidationCases.doubleReassociated n = n + n",
     "function": "doubleReassociated",
     "simp": ["doubleReassociated", "reassociatedResidue"],
     "source": "TIP prod/prop_01.smt2, cancelling residue state with equivalent affine arithmetic"

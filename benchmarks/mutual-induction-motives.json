@@ -3,39 +3,39 @@
     "rule": "mitThree0",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitThree2 n = (if n % 3 = 1 then 1 else 0)"
+      "Helianthus.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitThree2 n = (if n % 3 = 1 then 1 else 0)"
     ]
   },
   "external-nat-mit-three-state-one": {
     "rule": "mitThree0",
     "index": 2,
     "motives": [
-      "ATPResearch.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitThree2 n = (if n % 3 = 1 then 1 else 0)"
+      "Helianthus.ExternalNatCases.mitThree0 n = (if n % 3 = 0 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitThree1 n = (if n % 3 = 2 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitThree2 n = (if n % 3 = 1 then 1 else 0)"
     ]
   },
   "external-nat-mit-five-start": {
     "rule": "mitFive0",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.mitFive0 n = (if n % 5 = 0 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitFive1 n = (if n % 5 = 4 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitFive2 n = (if n % 5 = 3 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitFive3 n = (if n % 5 = 2 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.mitFive4 n = (if n % 5 = 1 then 1 else 0)"
+      "Helianthus.ExternalNatCases.mitFive0 n = (if n % 5 = 0 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitFive1 n = (if n % 5 = 4 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitFive2 n = (if n % 5 = 3 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitFive3 n = (if n % 5 = 2 then 1 else 0)",
+      "Helianthus.ExternalNatCases.mitFive4 n = (if n % 5 = 1 then 1 else 0)"
     ]
   },
   "external-nat-wehar-cycle": {
     "rule": "wehar2",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.wehar2 n = (if n % 4 = 1 ∨ n % 4 = 2 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.wehar3 n = (if n % 4 = 0 ∨ n % 4 = 1 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.wehar4 n = (if n % 4 = 0 ∨ n % 4 = 3 then 1 else 0)",
-      "ATPResearch.ExternalNatCases.wehar5 n = (if n % 4 = 2 ∨ n % 4 = 3 then 1 else 0)"
+      "Helianthus.ExternalNatCases.wehar2 n = (if n % 4 = 1 ∨ n % 4 = 2 then 1 else 0)",
+      "Helianthus.ExternalNatCases.wehar3 n = (if n % 4 = 0 ∨ n % 4 = 1 then 1 else 0)",
+      "Helianthus.ExternalNatCases.wehar4 n = (if n % 4 = 0 ∨ n % 4 = 3 then 1 else 0)",
+      "Helianthus.ExternalNatCases.wehar5 n = (if n % 4 = 2 ∨ n % 4 = 3 then 1 else 0)"
     ]
   },
   "external-nat-wehar-start": null,
@@ -43,32 +43,32 @@
     "rule": "fibLeft",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.fibLeft n % 2 = (if n % 3 = 2 then 0 else 1)",
-      "ATPResearch.ExternalNatCases.fibRight n % 2 = (if n % 3 = 2 then 0 else 1)"
+      "Helianthus.ExternalNatCases.fibLeft n % 2 = (if n % 3 = 2 then 0 else 1)",
+      "Helianthus.ExternalNatCases.fibRight n % 2 = (if n % 3 = 2 then 0 else 1)"
     ]
   },
   "external-nat-fib-mod-two-base": {
     "rule": "fibTwoBaseLeft",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.fibTwoBaseLeft n = (if n % 3 = 2 then 0 else 1)",
-      "ATPResearch.ExternalNatCases.fibTwoBaseRight n = (if n % 3 = 2 then 0 else 1)"
+      "Helianthus.ExternalNatCases.fibTwoBaseLeft n = (if n % 3 = 2 then 0 else 1)",
+      "Helianthus.ExternalNatCases.fibTwoBaseRight n = (if n % 3 = 2 then 0 else 1)"
     ]
   },
   "external-nat-fib-mod-two-guard": {
     "rule": "fibModTwoLeft",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.fibModTwoLeft n = (if n % 3 = 2 then 0 else 1)",
-      "ATPResearch.ExternalNatCases.fibModTwoRight n = (if n % 3 = 2 then 0 else 1)"
+      "Helianthus.ExternalNatCases.fibModTwoLeft n = (if n % 3 = 2 then 0 else 1)",
+      "Helianthus.ExternalNatCases.fibModTwoRight n = (if n % 3 = 2 then 0 else 1)"
     ]
   },
   "external-nat-fib-mod-three-guard": {
     "rule": "fibModThreeLeft",
     "index": 1,
     "motives": [
-      "ATPResearch.ExternalNatCases.fibModThreeLeft n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0",
-      "ATPResearch.ExternalNatCases.fibModThreeRight n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0"
+      "Helianthus.ExternalNatCases.fibModThreeLeft n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0",
+      "Helianthus.ExternalNatCases.fibModThreeRight n = ([1, 1, 2, 0, 2, 2, 1, 0] : List Nat).getD (n % 8) 0"
     ]
   },
   "external-nat-sf-even-successor": null,

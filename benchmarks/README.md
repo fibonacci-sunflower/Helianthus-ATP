@@ -586,7 +586,7 @@ python3 benchmarks/summarize.py results/phase4-history-table-induction-mutual-na
 
 ### External Nat recurrence transfer
 
-The [public manifest](data/induction-external-nat-validation.json) identifies each source and encoding. The imported [Lean module](../ATPResearch/Benchmark/ExternalNatCases.lean) contains only definitions and the termination arguments they require. The [baseline annotations](mutual-induction-motives.json) supply companion propositions to Lean's generated mutual induction rule. Cases with no mutual annotation use the existing functional induction path. The Fibonacci variants share a source family, and the automata are direct encodings of published transition graphs.
+The [public manifest](data/induction-external-nat-validation.json) identifies each source and encoding. The imported [Lean module](../Helianthus/Benchmark/ExternalNatCases.lean) contains only definitions and the termination arguments they require. The [baseline annotations](mutual-induction-motives.json) supply companion propositions to Lean's generated mutual induction rule. Cases with no mutual annotation use the existing functional induction path. The Fibonacci variants share a source family, and the automata are direct encodings of published transition graphs.
 
 ```sh
 lake build
@@ -1009,7 +1009,7 @@ python3 benchmarks/summarize.py results/forwarding-eval-*.jsonl
 
 ### External programs for refutation transfer
 
-The [external suite](data/equational-external-refutation-validation.json) pairs four sourced recursive programs with a true equation and a false alternative authored for this experiment. Ported definitions and reference specifications live in the [fixture module](../ATPResearch/Benchmark/EquationalExternalRefutationCases.lean). An [independent oracle](oracles/ExternalRefutation.lean) proves the true statements and gives concrete refutations for the false ones. The oracle is outside the benchmark imports. A separate test checks its proofs against the exact manifest statements and audits their axioms. [OCaml 5.3.0 list source](https://raw.githubusercontent.com/ocaml/ocaml/5.3.0/stdlib/list.ml) · [Lean 4.36.0 list implementations](https://raw.githubusercontent.com/leanprover/lean4/v4.36.0/src/Init/Data/List/Impl.lean) · [SICP §2.2.2](https://web.mit.edu/6.001/6.037/sicp.pdf#page=176)
+The [external suite](data/equational-external-refutation-validation.json) pairs four sourced recursive programs with a true equation and a false alternative authored for this experiment. Ported definitions and reference specifications live in the [fixture module](../Helianthus/Benchmark/EquationalExternalRefutationCases.lean). An [independent oracle](oracles/ExternalRefutation.lean) proves the true statements and gives concrete refutations for the false ones. The oracle is outside the benchmark imports. A separate test checks its proofs against the exact manifest statements and audits their axioms. [OCaml 5.3.0 list source](https://raw.githubusercontent.com/ocaml/ocaml/5.3.0/stdlib/list.ml) · [Lean 4.36.0 list implementations](https://raw.githubusercontent.com/leanprover/lean4/v4.36.0/src/Init/Data/List/Impl.lean) · [SICP §2.2.2](https://web.mit.edu/6.001/6.037/sicp.pdf#page=176)
 
 The two refutation solvers receive the negations. The screened induction solver receives the original statements. The earlier tape suite supplies a controlled example where forwarding can change sampling.
 
@@ -1116,7 +1116,7 @@ python3 benchmarks/summarize.py results/finite-set-phase4-transfer.jsonl
 `integer_divisibility` works on Lean goals `d ∣ expression` with a nonzero literal `Int` divisor. It collects polynomial coefficients, divides them by `d` when the divisions are exact, and supplies the resulting quotient as an explicit witness. Lean then checks the multiplication equation. The `int_divisibility_work` field reports the number of atoms and surviving terms, followed by raw heartbeats for witness construction and the equality tactic.
 
 ```lean
-import ATPResearch.Search.IntDivisibility
+import Helianthus.Search.IntDivisibility
 
 example (x y : Int) : (3 : Int) ∣ (x + y)^2 - (x - y)^2 + 2 * x * y := by
   integer_divisibility
@@ -1153,7 +1153,7 @@ The [development suite](data/algebra-countermodel-development.json) contains uni
 `algebra_work` records visits and branching nodes. On success, `algebra_countermodel` records the carrier size, how many cells were assigned before completion, the completed table in row-major order, and the variable valuation in binder order. The entry for `op a b` is at index `a * size + b`. An open outcome records exhaustion or rejection under the search bounds. The separate [oracle](oracles/AlgebraCountermodel.lean) includes a checked refutation on four elements to test that distinction.
 
 ```lean
-import ATPResearch.Search.AlgebraCountermodel
+import Helianthus.Search.AlgebraCountermodel
 
 example : ¬ (∀ (A : Type) (op : A → A → A) (x y : A), op (op (op y x) x) x = op y x) := by
   algebra_countermodel
@@ -1198,7 +1198,7 @@ lake exe cache get Mathlib.Data.Nat.Prime.Infinite Mathlib.Data.Set.Basic Mathli
 From the ATP repository, with the pinned Lean binaries on the path, run:
 
 ```sh
-lake build ATPResearch Batteries Aesop
+lake build Helianthus Batteries Aesop
 python3 -m benchmarks.mathlib_disjunctions /path/to/mathlib --timeout 90
 ```
 

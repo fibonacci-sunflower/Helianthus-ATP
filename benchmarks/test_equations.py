@@ -10,7 +10,7 @@ from benchmarks.run import ALLOWED_AXIOMS, audit
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SOURCE = """import ATPResearch.Search.Equations
+SOURCE = """import Helianthus.Search.Equations
 
 example (left right join : List Nat → List Nat)
     (left_eq : ∀ xs, join xs = left xs) (right_eq : ∀ xs, join xs = right xs)
@@ -68,11 +68,11 @@ example (_left _right : Nat → Nat) (_hl : _left 0 = Nat.succ oneFromList)
   trivial
 """
 
-ACCUMULATOR_SOURCE = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalAccumulatorCases
-import ATPResearch.Benchmark.EquationalCases
+ACCUMULATOR_SOURCE = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalAccumulatorCases
+import Helianthus.Benchmark.EquationalCases
 
-open ATPResearch.EquationalCases ATPResearch.EquationalAccumulatorCases
+open Helianthus.EquationalCases Helianthus.EquationalAccumulatorCases
 
 example (t : Tree α) : flattenAcc t [] = flatten t := by
   equations_accumulator t [flatten.eq_1, flatten.eq_2, flattenAcc.eq_1, flattenAcc.eq_2,
@@ -134,10 +134,10 @@ class EquationsTest(unittest.TestCase):
         self.assertEqual(output.count("atp_accumulator: prefix"), 2)
 
     def test_nat_accumulators(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalNatAccumulatorCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalNatAccumulatorCases
 
-open ATPResearch.EquationalNatAccumulatorCases
+open Helianthus.EquationalNatAccumulatorCases
 
 example (xs : List Nat) : sumAcc xs 0 = xs.sum := by
   equations_accumulator xs [sumAcc.eq_1, sumAcc.eq_2, List.sum_nil, List.sum_cons,
@@ -165,9 +165,9 @@ example : sumAcc [2] 0 ≠ [2].length := by decide
         self.assertEqual(output.count("atp_accumulator: suffix"), 1)
 
     def test_hybrid_accumulator_restores_unsolved_branch(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalTreeAccumulatorCases
-open ATPResearch.EquationalTreeAccumulatorCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalTreeAccumulatorCases
+open Helianthus.EquationalTreeAccumulatorCases
 
 example (t : Tree) : weightAcc t 0 = bridgedWeight t ∧ t = t := by
   constructor
@@ -187,9 +187,9 @@ example : weightAcc (.node .empty 2 .empty) 0 ≠ count (.node .empty 2 .empty) 
         self.assertEqual(output.count("atp_accumulator_branch: simp"), 1)
 
     def test_screening_rejects_invariant_and_preserves_original_goal(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalAccumulatorScreenCases
-open ATPResearch.EquationalAccumulatorScreenCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalAccumulatorScreenCases
+open Helianthus.EquationalAccumulatorScreenCases
 
 example : addAcc .reset 2 ≠ 2 := by decide
 example : appendAcc .reset [0] ≠ [0] := by decide
@@ -210,9 +210,9 @@ example (t : Steps) : appendAcc t [] = [] := by
         self.assertEqual(output.count("atp_accumulator_screen: 4 2 0 0"), 2)
 
     def test_directed_screen_probes_nested_constructor_patterns(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalDirectedScreenCases
-open ATPResearch.EquationalDirectedScreenCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalDirectedScreenCases
+open Helianthus.EquationalDirectedScreenCases
 
 example : resetAcc (.next (.next .stop)) 0 ≠ marker (.next (.next .stop)) := by decide
 example : guardedAcc (.next (.next .stop)) 0 ≠ marker (.next (.next .stop)) := by decide
@@ -228,9 +228,9 @@ example (t : Path) : guardedAcc t 0 = guardedAcc t 0 := by
         self.assertIn("atp_accumulator_screen: 2 2 0 0", output)
 
     def test_helper_screen_uses_reset_patterns_in_both_guard_polarities(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalHelperScreenCases
-open ATPResearch.EquationalHelperScreenCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalHelperScreenCases
+open Helianthus.EquationalHelperScreenCases
 
 example : headerAcc [0, 7] 0 ≠ ([0, 7] : List Nat).sum := by decide
 example : branchAcc (.fork .empty (.fork .empty .empty)) 0 ≠
@@ -246,17 +246,17 @@ example (t : Tree) : branchAcc t 0 = branchAcc t 0 := by
         self.assertIn("atp_accumulator_screen: 2 2 0 0", output)
 
     def test_nat_counterexample_transport_preserves_append_orientation(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalAccumulatorScreenCases
-import ATPResearch.Benchmark.EquationalCommutativeScreenCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalAccumulatorScreenCases
+import Helianthus.Benchmark.EquationalCommutativeScreenCases
 
-open ATPResearch.EquationalAccumulatorScreenCases in
+open Helianthus.EquationalAccumulatorScreenCases in
 example (t : Steps) : addAcc t 0 = 0 := by
   equations_accumulator_screen_comm t
     [addAcc.eq_1, addAcc.eq_2, addAcc.eq_3, Nat.add_zero, Nat.zero_add] with
     induction t <;> simp_all only [addAcc.eq_1, addAcc.eq_2, addAcc.eq_3, Nat.add_zero]
 
-open ATPResearch.EquationalCommutativeScreenCases
+open Helianthus.EquationalCommutativeScreenCases
 
 example : scaleAcc [0] 1 ≠ [0].length + 1 := by decide
 example : emitAcc (.push .done) [0] ≠ [0] ++ emit (.push .done) := by decide
@@ -274,16 +274,16 @@ example (t : Steps) : emitAcc t [] = emit t := by
         self.assertIn("atp_accumulator: suffix", output)
 
     def test_original_reprobe_distinguishes_invariant_and_statement(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalAccumulatorScreenCases
-import ATPResearch.Benchmark.EquationalHelperScreenCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalAccumulatorScreenCases
+import Helianthus.Benchmark.EquationalHelperScreenCases
 
-open ATPResearch.EquationalHelperScreenCases
+open Helianthus.EquationalHelperScreenCases
 
 example : ¬ (∀ xs : List Nat, headerAcc xs 0 = xs.sum) := by
   equations_refute_accumulator
 
-open ATPResearch.EquationalAccumulatorScreenCases in
+open Helianthus.EquationalAccumulatorScreenCases in
 example : True := by
   fail_if_success
     have : ¬ (∀ t : Steps, addAcc t 0 = 0) := by equations_refute_accumulator
@@ -295,12 +295,12 @@ example : True := by
         self.assertIn('atp_search_witness ["[0, 7]"]', output)
 
     def test_staged_refutation_uses_both_routes(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalNatAccumulatorCases
-import ATPResearch.Benchmark.EquationalHelperScreenCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalNatAccumulatorCases
+import Helianthus.Benchmark.EquationalHelperScreenCases
 
-open ATPResearch.EquationalNatAccumulatorCases
-open ATPResearch.EquationalHelperScreenCases
+open Helianthus.EquationalNatAccumulatorCases
+open Helianthus.EquationalHelperScreenCases
 
 example : ¬ (∀ xs : List Nat, sumAcc xs 0 = xs.length) := by
   equations_refute_accumulator_staged
@@ -313,11 +313,11 @@ example : ¬ (∀ xs : List Nat, headerAcc xs 0 = xs.sum) := by
         self.assertIn("atp_accumulator_refute_route: guided", output)
 
     def test_resumed_refutation_reaches_late_shallow_inputs(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalRefutationScheduleCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalRefutationScheduleCases
 
-open ATPResearch.EquationalNatAccumulatorCases
-open ATPResearch.EquationalRefutationScheduleCases
+open Helianthus.EquationalNatAccumulatorCases
+open Helianthus.EquationalRefutationScheduleCases
 
 example : ¬ (∀ xs : List Nat, sumAcc xs 0 = sumWithoutTwos xs) := by
   equations_refute_accumulator_resumed
@@ -331,10 +331,10 @@ example : ¬ (∀ xs : List Nat, xs.sum = sumWithoutTwos xs) := by
         self.assertEqual(output.count('atp_search_witness ["[2]"]'), 2)
 
     def test_forwarding_guard_exposes_a_deep_witness(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalForwardingGuardCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalForwardingGuardCases
 
-open ATPResearch.EquationalForwardingGuardCases
+open Helianthus.EquationalForwardingGuardCases
 
 example : forwardAcc (.tick (.pass (.tick .stop))) 0 ≠ ticks (.tick (.pass (.tick .stop))) := by
   decide
@@ -377,10 +377,10 @@ example : ¬ (∀ t : Tape, forwardAcc t 0 = ticks t) := by
         self.check_equation_oracle("option-offset", "OptionOffset")
 
     def test_option_offset_proves_first_index_by_fusion_and_cases(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalExternalRefutationCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalExternalRefutationCases
 
-open ATPResearch.EquationalExternalRefutationCases
+open Helianthus.EquationalExternalRefutationCases
 
 example (xs : List Nat) : firstIndexAux xs 0 = firstIndex xs ∧ True := by
   constructor
@@ -397,11 +397,11 @@ example (xs : List Nat) : firstIndexAux xs 0 = firstIndex xs := by
         self.assertEqual(output.count("atp_option_offset: cases"), 1)
 
     def test_array_prefix_infers_when_original_list_is_needed(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalExternalRefutationCases
-import ATPResearch.Benchmark.EquationalArrayPrefixCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalExternalRefutationCases
+import Helianthus.Benchmark.EquationalArrayPrefixCases
 
-open ATPResearch.EquationalExternalRefutationCases ATPResearch.EquationalArrayPrefixCases
+open Helianthus.EquationalExternalRefutationCases Helianthus.EquationalArrayPrefixCases
 
 example (xs : List Nat) : takePositive xs = xs.takeWhile positive := by
   fail_if_success equations_array_view xs [takePositive.eq_1, takePositiveAux.eq_1,
@@ -431,10 +431,10 @@ example : True := by
         self.assertEqual(output.count("atp_array_prefix: view"), 1)
 
     def test_depth_two_refutation_checks_mixed_compound_inputs(self):
-        source = """import ATPResearch.Search.Equations
-import ATPResearch.Benchmark.EquationalExternalRefutationCases
+        source = """import Helianthus.Search.Equations
+import Helianthus.Benchmark.EquationalExternalRefutationCases
 
-open ATPResearch.EquationalExternalRefutationCases
+open Helianthus.EquationalExternalRefutationCases
 
 example : ¬ (∀ xs : List Nat, takePositive xs = xs.filter positive) := by
   equations_refute_accumulator_depth_two

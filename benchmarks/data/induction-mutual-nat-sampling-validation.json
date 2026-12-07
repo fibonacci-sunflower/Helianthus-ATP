@@ -3,7 +3,7 @@
     "id": "mutual-nat-four-state-rotor",
     "domain": "mutual-nat-period-five",
     "family": "four-state-period-five-mixed-update",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatSamplingCases.rotor n = n % 5",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatSamplingCases.rotor n = n % 5",
     "function": "rotor",
     "simp": ["rotor", "near", "across", "far"]
   },
@@ -11,7 +11,7 @@
     "id": "mutual-nat-fallback-period-three",
     "domain": "mutual-nat-period-three",
     "family": "two-state-unsupported-predecessor-call",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatSamplingCases.fallbackRoot n = n % 3",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatSamplingCases.fallbackRoot n = n % 3",
     "function": "fallbackRoot",
     "simp": ["fallbackRoot", "fallbackPeer"]
   }

@@ -263,26 +263,26 @@ def evaluate(
         f"set_option aesop.stats.file {json.dumps(str(stats))}\n"
         if collect_aesop_stats else ""
     )
-    extra_imports = 'import ATPResearch.Search.Horn\n' if include_horn else ''
+    extra_imports = 'import Helianthus.Search.Horn\n' if include_horn else ''
     if include_equations:
-        extra_imports += 'import ATPResearch.Search.Equations\n'
+        extra_imports += 'import Helianthus.Search.Equations\n'
     if include_finite_set:
-        extra_imports += 'import ATPResearch.Search.FiniteSet\n'
+        extra_imports += 'import Helianthus.Search.FiniteSet\n'
     if include_int_divisibility:
-        extra_imports += 'import ATPResearch.Search.IntDivisibility\n'
+        extra_imports += 'import Helianthus.Search.IntDivisibility\n'
     if include_algebra_countermodel:
-        extra_imports += 'import ATPResearch.Search.AlgebraCountermodel\n'
+        extra_imports += 'import Helianthus.Search.AlgebraCountermodel\n'
     if verify_proof:
-        extra_imports += 'import ATPResearch.Benchmark.Export\n'
+        extra_imports += 'import Helianthus.Benchmark.Export\n'
         certificate.unlink(missing_ok=True)
     export = f'#atp_export atp_benchmark {json.dumps(str(certificate))}\n' if verify_proof else ""
     if include_joint:
-        extra_imports += 'import ATPResearch.Search.JointInduction\n'
+        extra_imports += 'import Helianthus.Search.JointInduction\n'
     if induction_fixture:
         extra_imports += (
-            'import ATPResearch.Search.Induction\n'
-            f'import ATPResearch.Benchmark.{induction_fixture}\n'
-            f'open ATPResearch.{induction_fixture}\n'
+            'import Helianthus.Search.Induction\n'
+            f'import Helianthus.Benchmark.{induction_fixture}\n'
+            f'open Helianthus.{induction_fixture}\n'
             'set_option linter.unusedSimpArgs false\n'
         )
     # Generated cleanup scripts use the same sequencing for zero, one, or many goals.
@@ -295,7 +295,7 @@ def evaluate(
         theorem_options += 'set_option linter.unusedSimpArgs false in\n'
     source.write_text(
         'import Aesop\n'
-        'import ATPResearch.Benchmark.Profile\n'
+        'import Helianthus.Benchmark.Profile\n'
         f'{extra_imports}'
         f'set_option maxHeartbeats {HEARTBEATS}\n'
         f'{instrumentation}'
@@ -570,9 +570,9 @@ def evaluate(
     if verify_proof and status == "proved":
         imports = ["Aesop"]
         if induction_fixture:
-            imports.append(f"ATPResearch.Benchmark.{induction_fixture}")
+            imports.append(f"Helianthus.Benchmark.{induction_fixture}")
         if include_joint:
-            imports.extend(["ATPResearch.Search.AffineNormalization", "ATPResearch.Search.ResidueTransition"])
+            imports.extend(["Helianthus.Search.AffineNormalization", "Helianthus.Search.ResidueTransition"])
         proof_data = certificate.read_bytes()
         record["verification"] = verify(
             {"statement": statement, "imports": imports}, proof_data, timeout, directory,
@@ -786,14 +786,14 @@ def main():
     toolchain = (ROOT / "lean-toolchain").read_text().strip()
     manifest_sha256 = hashlib.sha256((ROOT / "lake-manifest.json").read_bytes()).hexdigest()
     evaluator_sha256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-    profile_sha256 = hashlib.sha256((ROOT / "ATPResearch/Benchmark/Profile.lean").read_bytes()).hexdigest()
+    profile_sha256 = hashlib.sha256((ROOT / "Helianthus/Benchmark/Profile.lean").read_bytes()).hexdigest()
     verifier_sha256 = hashlib.sha256((ROOT / "benchmarks/protected.py").read_bytes()).hexdigest() if args.verify else None
     checker_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Benchmark/Check.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Benchmark/Check.lean").read_bytes()).hexdigest()
         if args.verify else None
     )
     exporter_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Benchmark/Export.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Benchmark/Export.lean").read_bytes()).hexdigest()
         if args.verify else None
     )
     if equational:
@@ -808,51 +808,51 @@ def main():
         names = (args.baseline or ([] if args.solver else list(BASELINES))) + (args.solver or [])
     include_equations = any(EQUATION_SOLVERS.get(name, "").startswith("equations_") for name in names)
     equations_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/Equations.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/Equations.lean").read_bytes()).hexdigest()
         if equational else None
     )
     include_horn = any(name in SOLVERS for name in names)
     include_finite_set = finite_set
     finite_set_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/FiniteSet.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/FiniteSet.lean").read_bytes()).hexdigest()
         if finite_set else None
     )
     int_divisibility_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/IntDivisibility.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/IntDivisibility.lean").read_bytes()).hexdigest()
         if int_divisibility else None
     )
     algebra_countermodel_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/AlgebraCountermodel.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/AlgebraCountermodel.lean").read_bytes()).hexdigest()
         if algebra_countermodel else None
     )
     include_joint = bool(JOINT_SOLVERS.intersection(names))
     induction_fixture = INDUCTION_FIXTURES.get(args.suite)
     joint_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/JointInduction.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/JointInduction.lean").read_bytes()).hexdigest()
         if include_joint else None
     )
     normalization_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/AffineNormalization.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/AffineNormalization.lean").read_bytes()).hexdigest()
         if include_joint else None
     )
     residue_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/ResidueCases.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/ResidueCases.lean").read_bytes()).hexdigest()
         if include_joint else None
     )
     transition_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/ResidueTransition.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/ResidueTransition.lean").read_bytes()).hexdigest()
         if include_joint else None
     )
     horn_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/Horn.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/Horn.lean").read_bytes()).hexdigest()
         if include_horn else None
     )
     induction_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Search/Induction.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Search/Induction.lean").read_bytes()).hexdigest()
         if induction_fixture else None
     )
     induction_cases_sha256 = (
-        hashlib.sha256((ROOT / "ATPResearch/Benchmark" / f"{induction_fixture}.lean").read_bytes()).hexdigest()
+        hashlib.sha256((ROOT / "Helianthus/Benchmark" / f"{induction_fixture}.lean").read_bytes()).hexdigest()
         if induction_fixture else None
     )
     tactics = BASELINES | SOLVERS

@@ -1,6 +1,6 @@
-import ATPResearch.Benchmark.EquationalArrayPrefixCases
+import Helianthus.Benchmark.EquationalArrayPrefixCases
 
-open ATPResearch.EquationalArrayPrefixCases
+open Helianthus.EquationalArrayPrefixCases
 
 namespace ArrayPrefixOracle
 

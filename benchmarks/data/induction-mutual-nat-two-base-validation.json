@@ -3,7 +3,7 @@
     "id": "mutual-nat-mixed-two-base",
     "family": "mixed-successor-width-period-three",
     "domain": "mutual-nat-period-three",
-    "statement": "∀ n : Nat, ATPResearch.MutualNatTwoBaseCases.mixedRoot n = n % 3",
+    "statement": "∀ n : Nat, Helianthus.MutualNatTwoBaseCases.mixedRoot n = n % 3",
     "function": "mixedRoot",
     "simp": ["mixedRoot", "mixedPeer"]
   },
@@ -11,7 +11,7 @@
     "id": "mutual-nat-two-base-late-jump",
     "family": "double-successor-late-divergence",
     "domain": "mutual-nat-period-three",
-    "statement": "∀ n : Nat, ATPResearch.MutualNatTwoBaseCases.lateLeft n = (if n % 3 = 2 then 0 else 1)",
+    "statement": "∀ n : Nat, Helianthus.MutualNatTwoBaseCases.lateLeft n = (if n % 3 = 2 then 0 else 1)",
     "function": "lateLeft",
     "simp": ["lateLeft", "lateRight"]
   }

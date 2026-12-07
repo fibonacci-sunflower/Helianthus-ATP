@@ -26,7 +26,7 @@ class AlgebraCountermodelTest(unittest.TestCase):
             return run.stdout
 
     def test_sparse_search_reaches_three_element_countermodel(self):
-        output = self.check_lean("""import ATPResearch.Search.AlgebraCountermodel
+        output = self.check_lean("""import Helianthus.Search.AlgebraCountermodel
 
 example : ¬ (∀ (A : Type) (op : A → A → A) (x y z : A), op (op x y) z = op x (op y z)) := by
   algebra_countermodel_total

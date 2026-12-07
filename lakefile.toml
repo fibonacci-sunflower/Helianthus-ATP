@@ -1,6 +1,6 @@
-name = "atp_research"
+name = "Helianthus"
 version = "0.1.0"
-defaultTargets = ["ATPResearch"]
+defaultTargets = ["Helianthus"]
 
 [[require]]
 name = "aesop"
@@ -8,4 +8,4 @@ git = "https://github.com/leanprover-community/aesop.git"
 rev = "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
 
 [[lean_lib]]
-name = "ATPResearch"
+name = "Helianthus"

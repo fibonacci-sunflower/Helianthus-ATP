@@ -3,7 +3,7 @@
     "id": "mutual-nat-lagged-companion-three",
     "domain": "mutual-nat-period-three",
     "family": "live-companion-lag-one",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatHistoryCases.lagRoot n = n % 3",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatHistoryCases.lagRoot n = n % 3",
     "function": "lagRoot",
     "simp": ["lagRoot", "lagPeer"]
   },
@@ -11,7 +11,7 @@
     "id": "mutual-nat-lagged-self-four",
     "domain": "mutual-nat-period-four",
     "family": "live-self-lag-one",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatHistoryCases.selfRoot n = n % 4",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatHistoryCases.selfRoot n = n % 4",
     "function": "selfRoot",
     "simp": ["selfRoot", "selfPeer"]
   },
@@ -19,7 +19,7 @@
     "id": "mutual-nat-lagged-late-jump",
     "domain": "mutual-nat-period-three",
     "family": "lag-one-late-divergence",
-    "statement": "∀ (n : Nat), ATPResearch.MutualNatHistoryCases.lateRoot n = n % 3",
+    "statement": "∀ (n : Nat), Helianthus.MutualNatHistoryCases.lateRoot n = n % 3",
     "function": "lateRoot",
     "simp": ["lateRoot", "latePeer"]
   }

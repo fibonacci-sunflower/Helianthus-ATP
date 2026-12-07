@@ -25,7 +25,7 @@ class IntDivisibilityTest(unittest.TestCase):
             return result.stdout
 
     def test_polynomial_witnesses_and_parity_boundary(self):
-        output = self.check_lean("""import ATPResearch.Search.IntDivisibility
+        output = self.check_lean("""import Helianthus.Search.IntDivisibility
 
 example (x y : Int) : ((-5 : Int) ∣ (x - y)^2 - (x^2 + y^2) - 3 * x * y) ∧ True := by
   constructor

@@ -1,6 +1,6 @@
-import ATPResearch.Benchmark.EquationalOptionOffsetCases
+import Helianthus.Benchmark.EquationalOptionOffsetCases
 
-open ATPResearch.EquationalOptionOffsetCases
+open Helianthus.EquationalOptionOffsetCases
 
 namespace OptionOffsetOracle
 

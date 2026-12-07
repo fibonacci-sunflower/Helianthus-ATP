@@ -266,7 +266,7 @@ def main():
                     else:
                         search_case = case
                         if uses_set_refuter:
-                            search_case = {**case, "imports": [*case["imports"], "ATPResearch.Search.SetCounterexample"]}
+                            search_case = {**case, "imports": [*case["imports"], "Helianthus.Search.SetCounterexample"]}
                         result = search(search_case, config, work)
                 if args.measure_rss:
                     samples = [int(line.split()[1]) for line in rss.read_text().splitlines()

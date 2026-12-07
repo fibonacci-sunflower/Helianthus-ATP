@@ -19,13 +19,13 @@
     "id": "equational-mirror-tips",
     "domain": "tree-equations",
     "family": "transfer-tree-mirror-measure",
-    "statement": "∀ (tree : ATPResearch.InductionTransferCases.Tree), ATPResearch.InductionTransferCases.tips (ATPResearch.InductionTransferCases.mirror tree) = ATPResearch.InductionTransferCases.tips tree",
+    "statement": "∀ (tree : Helianthus.InductionTransferCases.Tree), Helianthus.InductionTransferCases.tips (Helianthus.InductionTransferCases.mirror tree) = Helianthus.InductionTransferCases.tips tree",
     "focus": "tree",
     "equations": [
-      "ATPResearch.InductionTransferCases.mirror.eq_1",
-      "ATPResearch.InductionTransferCases.mirror.eq_2",
-      "ATPResearch.InductionTransferCases.tips.eq_1",
-      "ATPResearch.InductionTransferCases.tips.eq_2",
+      "Helianthus.InductionTransferCases.mirror.eq_1",
+      "Helianthus.InductionTransferCases.mirror.eq_2",
+      "Helianthus.InductionTransferCases.tips.eq_1",
+      "Helianthus.InductionTransferCases.tips.eq_2",
       "Nat.add_comm"
     ],
     "binders": [
@@ -47,7 +47,7 @@
     "id": "eq-tip-reverse-acc",
     "domain": "list-equations",
     "family": "list-accumulator-reversal",
-    "statement": "∀ {α : Type} (xs ys : List α), ATPResearch.EquationalCases.reverseAcc xs ys = xs.reverse ++ ys",
+    "statement": "∀ {α : Type} (xs ys : List α), Helianthus.EquationalCases.reverseAcc xs ys = xs.reverse ++ ys",
     "focus": "xs",
     "generalizing": [
       "ys"
@@ -72,7 +72,7 @@
     "id": "eq-tip-reverse-empty-acc",
     "domain": "list-equations",
     "family": "list-accumulator-reversal",
-    "statement": "∀ {α : Type} (xs : List α), xs.reverse = ATPResearch.EquationalCases.reverseAcc xs []",
+    "statement": "∀ {α : Type} (xs : List α), xs.reverse = Helianthus.EquationalCases.reverseAcc xs []",
     "focus": "xs",
     "equations": [
       "reverseAcc.eq_1",

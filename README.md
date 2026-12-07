@@ -1,6 +1,6 @@
-# Deterministic automated theorem proving
+# Helianthus
 
-This repository studies deterministic, resource-efficient proof search that produces Lean-checkable proofs. [AGENTS.md](AGENTS.md) describes the research objectives and phases.
+Helianthus studies deterministic, resource-efficient proof search that produces Lean-checkable proofs. [AGENTS.md](AGENTS.md) describes the research objectives and phases.
 
 ## Research highlights
 
@@ -88,9 +88,9 @@ Exit code 0 means the statement or its negation was verified. Exit code 1 means 
 This goal uses the period-three clock. The periodic table solver infers the companion invariants and proves the identity.
 
 ```sh
-python3 atp.py --lean-source --import ATPResearch.Benchmark.MutualNatPeriodicCases \
+python3 atp.py --lean-source --import Helianthus.Benchmark.MutualNatPeriodicCases \
   --solver induct-auto-periodic-table \
-  --statement '∀ n : Nat, ATPResearch.MutualNatPeriodicCases.nextPhase n = (n % 3 + 1) % 3'
+  --statement '∀ n : Nat, Helianthus.MutualNatPeriodicCases.nextPhase n = (n % 3 + 1) % 3'
 ```
 
 ### Refute a false periodic identity
@@ -98,9 +98,9 @@ python3 atp.py --lean-source --import ATPResearch.Benchmark.MutualNatPeriodicCas
 The recurrence initially follows the proposed pattern. The witness search finds `n = 9`, where `drift 9 = 1` and `9 % 3 = 0`. Lean verifies a proof of the negation and the CLI saves that certificate.
 
 ```sh
-python3 atp.py --import ATPResearch.Benchmark.MutualNatPeriodicCases \
+python3 atp.py --import Helianthus.Benchmark.MutualNatPeriodicCases \
   --solver induct-auto-periodic-table \
-  --statement '∀ n : Nat, ATPResearch.MutualNatPeriodicCases.drift n = n % 3'
+  --statement '∀ n : Nat, Helianthus.MutualNatPeriodicCases.drift n = n % 3'
 ```
 
 ### Refute a guarded list fold
@@ -108,9 +108,9 @@ python3 atp.py --import ATPResearch.Benchmark.MutualNatPeriodicCases \
 The header guard resets the accumulator on `[0, 7]`. The solver rechecks that input against the original sum equation and saves a verified refutation.
 
 ```sh
-python3 atp.py --lean-source --import ATPResearch.Benchmark.EquationalHelperScreenCases \
+python3 atp.py --lean-source --import Helianthus.Benchmark.EquationalHelperScreenCases \
   --solver accumulator-counterexample \
-  --statement '∀ xs : List Nat, ATPResearch.EquationalHelperScreenCases.headerAcc xs 0 = xs.sum'
+  --statement '∀ xs : List Nat, Helianthus.EquationalHelperScreenCases.headerAcc xs 0 = xs.sum'
 ```
 
 ### Get conditional proofs when search is inconclusive
@@ -127,7 +127,7 @@ python3 atp.py --solver rfl \
 | Path | Purpose |
 | --- | --- |
 | `atp.py` | Command-line proof and refutation search |
-| `ATPResearch/` | Lean baseline checks and proof-search implementations |
+| `Helianthus/` | Lean baseline checks and proof-search implementations |
 | `benchmarks/` | Benchmark runner, input datasets, and evaluation protocol |
 | `research/` | Research log and future literature and experiment notes |
 | `results/` | Ignored local run outputs |

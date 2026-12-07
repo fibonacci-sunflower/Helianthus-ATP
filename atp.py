@@ -20,10 +20,10 @@ from benchmarks.run import ALLOWED_AXIOMS, AUTO_INDUCTION_SOLVERS, BASELINES, SO
 
 PROOF_IMPORTS = (
     "Aesop",
-    "ATPResearch.Search.Horn",
-    "ATPResearch.Search.JointInduction",
-    "ATPResearch.Search.Playground",
-    "ATPResearch.Benchmark.Profile",
+    "Helianthus.Search.Horn",
+    "Helianthus.Search.JointInduction",
+    "Helianthus.Search.Playground",
+    "Helianthus.Benchmark.Profile",
 )
 TACTICS = {**BASELINES, **SOLVERS, "rfl": "intros\nrfl", "decide": "decide"}
 TACTICS.update({name: induction_tactic(name, {}) for name in AUTO_INDUCTION_SOLVERS})
@@ -44,7 +44,7 @@ TACTICS["set-counterexample-direct"] = "atp_set_counterexample_direct"
 SET_COUNTEREXAMPLE_SOLVERS = {
     "set-counterexample", "set-counterexample-swap", "set-counterexample-three", "set-counterexample-direct",
 }
-SET_REFUTER_IMPORT = "ATPResearch.Search.SetCounterexample"
+SET_REFUTER_IMPORT = "Helianthus.Search.SetCounterexample"
 GATED_SET_REFUTER = "gated-set-counterexample"
 LOOKUP_SOLVERS = {"disjunction-library", "disjunction-direct"}
 PORTFOLIO = (
@@ -124,7 +124,7 @@ def render_proof(case, certificate, timeout):
         candidate = directory / "Proof.lean"
         preamble = goal_source(case, "Check")
         driver = (
-            "import ATPResearch.Benchmark.Render\n" + preamble
+            "import Helianthus.Benchmark.Render\n" + preamble
             + "\nset_option maxRecDepth 4096\n"
             + f"#atp_check {json.dumps(str(certificate), ensure_ascii=False)}\n"
         )
@@ -300,7 +300,7 @@ def verify_partial_candidate(case, candidate, timeout, directory, *, residues=Fa
     if residues:
         proof_case = {
             **proof_case,
-            "imports": [*proof_case["imports"], "ATPResearch.Search.ResidueObligation"],
+            "imports": [*proof_case["imports"], "Helianthus.Search.ResidueObligation"],
         }
     checked = verify(proof_case, data, timeout, directory)
     if checked["status"] == "proved":
@@ -325,7 +325,7 @@ def search_partial(case, args, directory, *, discharge_method=None, retain_alter
         tactics = [(method, tactic) for method, tactic in tactics if method == discharge_method]
     source = directory / "Partial.lean"
     preamble = goal_source({
-        **case, "imports": [*case["imports"], "ATPResearch.Search.Partial"],
+        **case, "imports": [*case["imports"], "Helianthus.Search.Partial"],
     }, "Export")
     lines = [preamble.rstrip()]
     paths = {}
@@ -446,7 +446,7 @@ def run(statement, args):
     solver_imports = []
     selected = set(args.solver or PORTFOLIO)
     if ACCUMULATOR_REFUTERS.keys() & selected:
-        solver_imports.append("ATPResearch.Search.Equations")
+        solver_imports.append("Helianthus.Search.Equations")
     if SET_COUNTEREXAMPLE_SOLVERS & selected:
         solver_imports.append(SET_REFUTER_IMPORT)
     set_refutation = getattr(args, "set_refutation", False)

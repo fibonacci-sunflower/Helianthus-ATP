@@ -11,7 +11,7 @@ from benchmarks.run import ALLOWED_AXIOMS, audit
 
 ROOT = Path(__file__).resolve().parents[1]
 
-SOURCE = """import ATPResearch.Search.FiniteSet
+SOURCE = """import Helianthus.Search.FiniteSet
 
 example (a b c d : List α) (ha : a ⊆ b ++ c) (hb : b ⊆ d) (hc : c ⊆ d) : a ⊆ d := by
   finite_set_select

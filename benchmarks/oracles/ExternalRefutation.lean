@@ -1,6 +1,6 @@
-import ATPResearch.Benchmark.EquationalExternalRefutationCases
+import Helianthus.Benchmark.EquationalExternalRefutationCases
 
-open ATPResearch.EquationalExternalRefutationCases
+open Helianthus.EquationalExternalRefutationCases
 
 namespace ExternalRefutationOracle
 

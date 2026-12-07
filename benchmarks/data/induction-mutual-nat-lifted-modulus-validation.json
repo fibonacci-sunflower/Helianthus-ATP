@@ -3,7 +3,7 @@
     "id": "mutual-nat-lifted-modulus-parity",
     "family": "parity-guard-modulo-three",
     "domain": "mutual-nat-period-three",
-    "statement": "∀ n : Nat, ATPResearch.MutualNatLiftedModulusCases.choose n % 3 = ([2, 0, 2] : List Nat).getD (n % 3) 0",
+    "statement": "∀ n : Nat, Helianthus.MutualNatLiftedModulusCases.choose n % 3 = ([2, 0, 2] : List Nat).getD (n % 3) 0",
     "function": "choose",
     "simp": ["choose", "previous"]
   },
@@ -11,7 +11,7 @@
     "id": "mutual-nat-lifted-modulus-longer-period",
     "family": "lifted-state-doubles-period",
     "domain": "mutual-nat-period-three",
-    "statement": "∀ n : Nat, ATPResearch.MutualNatLiftedModulusCases.longer n % 3 = ([2, 1, 1] : List Nat).getD (n % 3) 0",
+    "statement": "∀ n : Nat, Helianthus.MutualNatLiftedModulusCases.longer n % 3 = ([2, 1, 1] : List Nat).getD (n % 3) 0",
     "function": "longer",
     "simp": ["longer", "longerPeer"]
   }

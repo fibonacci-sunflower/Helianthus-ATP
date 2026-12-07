@@ -1,4 +1,4 @@
-# Research Project: Discovery of Efficient Deterministic Automated Theorem-Proving Algorithms
+# Helianthus
 
 ## Primary objective
 

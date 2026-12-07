@@ -68,7 +68,7 @@
     "id": "eq-tip-tree-flatten",
     "domain": "tree-equations",
     "family": "tip-tree-flatten-accumulator",
-    "statement": "∀ {α : Type} (t : ATPResearch.EquationalCases.Tree α), ATPResearch.EquationalCases.flattenAcc t [] = ATPResearch.EquationalCases.flatten t",
+    "statement": "∀ {α : Type} (t : Helianthus.EquationalCases.Tree α), Helianthus.EquationalCases.flattenAcc t [] = Helianthus.EquationalCases.flatten t",
     "focus": "t",
     "equations": [
       "flatten.eq_1",
@@ -89,7 +89,7 @@
     "id": "eq-tree-flatten-generalized",
     "domain": "tree-equations",
     "family": "tip-tree-flatten-accumulator",
-    "statement": "∀ {α : Type} (t : ATPResearch.EquationalCases.Tree α) (acc : List α), ATPResearch.EquationalCases.flattenAcc t acc = ATPResearch.EquationalCases.flatten t ++ acc",
+    "statement": "∀ {α : Type} (t : Helianthus.EquationalCases.Tree α) (acc : List α), Helianthus.EquationalCases.flattenAcc t acc = Helianthus.EquationalCases.flatten t ++ acc",
     "focus": "t",
     "generalizing": [
       "acc"

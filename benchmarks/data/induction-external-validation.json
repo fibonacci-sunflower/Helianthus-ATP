@@ -3,7 +3,7 @@
     "id": "mcp-15",
     "domain": "recursive-list",
     "family": "mcp-insert",
-    "statement": "∀ (x: Nat) (xs: List Nat), (List.length (ATPResearch.MiniCodePropsCases.ins x xs)) = (List.length xs).succ",
+    "statement": "∀ (x: Nat) (xs: List Nat), (List.length (Helianthus.MiniCodePropsCases.ins x xs)) = (List.length xs).succ",
     "function": "ins",
     "simp": [
       "ins"
@@ -14,7 +14,7 @@
     "id": "mcp-16",
     "domain": "recursive-list",
     "family": "mcp-list-endpoints",
-    "statement": "∀ (x: Nat) (xs: List Nat), xs = [] → ATPResearch.MiniCodePropsCases.last (x::xs) = x",
+    "statement": "∀ (x: Nat) (xs: List Nat), xs = [] → Helianthus.MiniCodePropsCases.last (x::xs) = x",
     "function": "last",
     "simp": [
       "last"
@@ -25,7 +25,7 @@
     "id": "mcp-20",
     "domain": "recursive-list",
     "family": "mcp-insertion-sort",
-    "statement": "∀ (xs: List Nat), (List.length (ATPResearch.MiniCodePropsCases.sort xs) = List.length xs)",
+    "statement": "∀ (xs: List Nat), (List.length (Helianthus.MiniCodePropsCases.sort xs) = List.length xs)",
     "function": "sort",
     "simp": [
       "sort",
@@ -37,7 +37,7 @@
     "id": "mcp-29",
     "domain": "recursive-list",
     "family": "mcp-insert-unique",
-    "statement": "∀ (x: Nat) (xs: List Nat), x ∈ ATPResearch.MiniCodePropsCases.ins1 x xs",
+    "statement": "∀ (x: Nat) (xs: List Nat), x ∈ Helianthus.MiniCodePropsCases.ins1 x xs",
     "function": "ins1",
     "simp": [
       "ins1"
@@ -48,7 +48,7 @@
     "id": "mcp-30",
     "domain": "recursive-list",
     "family": "mcp-insert",
-    "statement": "∀ (x: Nat) (xs: List Nat), x ∈ ATPResearch.MiniCodePropsCases.ins x xs",
+    "statement": "∀ (x: Nat) (xs: List Nat), x ∈ Helianthus.MiniCodePropsCases.ins x xs",
     "function": "ins",
     "simp": [
       "ins"
@@ -59,7 +59,7 @@
     "id": "mcp-35",
     "domain": "recursive-list",
     "family": "mcp-while-prefix",
-    "statement": "∀ {α : Type} (xs: List α), ATPResearch.MiniCodePropsCases.dropWhile (fun _ => False) xs = xs",
+    "statement": "∀ {α : Type} (xs: List α), Helianthus.MiniCodePropsCases.dropWhile (fun _ => False) xs = xs",
     "function": "dropWhile",
     "simp": [
       "dropWhile"
@@ -70,7 +70,7 @@
     "id": "mcp-37",
     "domain": "recursive-list",
     "family": "mcp-delete",
-    "statement": "∀ (x: Nat) (xs: List Nat), not (x ∈ ATPResearch.MiniCodePropsCases.delete x xs)",
+    "statement": "∀ (x: Nat) (xs: List Nat), not (x ∈ Helianthus.MiniCodePropsCases.delete x xs)",
     "function": "delete",
     "simp": [
       "delete"
@@ -81,7 +81,7 @@
     "id": "mcp-43",
     "domain": "recursive-list",
     "family": "mcp-while-prefix",
-    "statement": "∀ (p: Nat → Bool) (xs: List Nat), (ATPResearch.MiniCodePropsCases.takeWhile p xs ++ ATPResearch.MiniCodePropsCases.dropWhile p xs = xs)",
+    "statement": "∀ (p: Nat → Bool) (xs: List Nat), (Helianthus.MiniCodePropsCases.takeWhile p xs ++ Helianthus.MiniCodePropsCases.dropWhile p xs = xs)",
     "function": "takeWhile",
     "simp": [
       "takeWhile",
@@ -93,7 +93,7 @@
     "id": "mcp-44",
     "domain": "recursive-list",
     "family": "mcp-zip",
-    "statement": "∀ {α β : Type} (x: α) (xs: List α) (ys: List β), ATPResearch.MiniCodePropsCases.zip' (x::xs) ys = ATPResearch.MiniCodePropsCases.zipConcat x xs ys",
+    "statement": "∀ {α β : Type} (x: α) (xs: List α) (ys: List β), Helianthus.MiniCodePropsCases.zip' (x::xs) ys = Helianthus.MiniCodePropsCases.zipConcat x xs ys",
     "function": "zip'",
     "simp": [
       "zip'",
@@ -105,7 +105,7 @@
     "id": "mcp-48",
     "domain": "recursive-list",
     "family": "mcp-list-endpoints",
-    "statement": "∀ (xs: List Nat), not (ATPResearch.MiniCodePropsCases.null xs) → ATPResearch.MiniCodePropsCases.butlast xs ++ [ATPResearch.MiniCodePropsCases.last xs] = xs",
+    "statement": "∀ (xs: List Nat), not (Helianthus.MiniCodePropsCases.null xs) → Helianthus.MiniCodePropsCases.butlast xs ++ [Helianthus.MiniCodePropsCases.last xs] = xs",
     "function": "butlast",
     "simp": [
       "null",
@@ -118,7 +118,7 @@
     "id": "mcp-53",
     "domain": "recursive-list",
     "family": "mcp-insertion-sort",
-    "statement": "∀ (n: Nat) xs, (List.count n xs = List.count n (ATPResearch.MiniCodePropsCases.sort xs))",
+    "statement": "∀ (n: Nat) xs, (List.count n xs = List.count n (Helianthus.MiniCodePropsCases.sort xs))",
     "function": "sort",
     "simp": [
       "sort",
@@ -130,7 +130,7 @@
     "id": "mcp-58",
     "domain": "recursive-list",
     "family": "mcp-zip",
-    "statement": "∀ {α β : Type} (n: Nat) (xs: List α) (ys: List β), (List.drop n (ATPResearch.MiniCodePropsCases.zip' xs ys) = ATPResearch.MiniCodePropsCases.zip' (List.drop n xs) (List.drop n ys))",
+    "statement": "∀ {α β : Type} (n: Nat) (xs: List α) (ys: List β), (List.drop n (Helianthus.MiniCodePropsCases.zip' xs ys) = Helianthus.MiniCodePropsCases.zip' (List.drop n xs) (List.drop n ys))",
     "function": "zip'",
     "simp": [
       "zip'"
@@ -141,7 +141,7 @@
     "id": "mcp-68",
     "domain": "recursive-list",
     "family": "mcp-delete",
-    "statement": "∀ (n: Nat) (xs: List Nat), List.length (ATPResearch.MiniCodePropsCases.delete n xs) <= List.length xs",
+    "statement": "∀ (n: Nat) (xs: List Nat), List.length (Helianthus.MiniCodePropsCases.delete n xs) <= List.length xs",
     "function": "delete",
     "simp": [
       "delete"

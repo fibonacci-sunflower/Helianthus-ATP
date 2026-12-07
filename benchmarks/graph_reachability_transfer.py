@@ -8,7 +8,7 @@ from pathlib import Path
 from atp import messages, run_lean
 from benchmarks.protected import goal_source, verify
 
-MODULE = "ATPResearch.Search.GraphReachability"
+MODULE = "Helianthus.Search.GraphReachability"
 CUBE = [(u, u ^ (1 << bit)) for u in range(8) for bit in range(3)]
 PETERSEN_EDGES = [(u, (u + 1) % 5) for u in range(5)] + [
     (u, u + 5) for u in range(5)
@@ -26,7 +26,7 @@ CASES = (
 
 def evaluate(edges, start, end, positive, tactic, directory):
     edge_term = ", ".join(f"({u}, {v})" for u, v in edges)
-    statement = f"ATPResearch.GraphReachability.Reachable [{edge_term}] {start} {end}"
+    statement = f"Helianthus.GraphReachability.Reachable [{edge_term}] {start} {end}"
     case = {"statement": statement if positive else f"¬ ({statement})", "imports": [MODULE]}
     file = directory / "proof.json"
     source = directory / "Search.lean"

@@ -64,7 +64,7 @@ def load_cases(corpus):
 def goal_source(case, helper):
     imports = "".join(f"import {module}\n" for module in case["imports"])
     return (
-        imports + f"import ATPResearch.Benchmark.{helper}\n\n"
+        imports + f"import Helianthus.Benchmark.{helper}\n\n"
         "set_option autoImplicit false\n"
         "set_option Elab.async false\n"
         f"set_option maxHeartbeats {HEARTBEATS}\n\n"
@@ -128,7 +128,7 @@ def score(cases, corpus_hash, submissions, timeout):
         "corpus_sha256": corpus_hash,
         "manifest_sha256": sha256((ROOT / "lake-manifest.json").read_bytes()),
         "verifier_sha256": sha256(Path(__file__).read_bytes()),
-        "lean_checker_sha256": sha256((ROOT / "ATPResearch/Benchmark/Check.lean").read_bytes()),
+        "lean_checker_sha256": sha256((ROOT / "Helianthus/Benchmark/Check.lean").read_bytes()),
         "toolchain": (ROOT / "lean-toolchain").read_text().strip(),
         "verification_timeout_seconds": timeout,
         "verification_heartbeats": HEARTBEATS,

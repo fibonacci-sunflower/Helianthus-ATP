@@ -8,8 +8,8 @@ from atp import messages, run_lean
 from benchmarks.protected import goal_source, verify
 
 
-FIXTURE = "ATPResearch.Benchmark.PartialConditionsCases"
-NAMESPACE = "ATPResearch.PartialConditionsCases"
+FIXTURE = "Helianthus.Benchmark.PartialConditionsCases"
+NAMESPACE = "Helianthus.PartialConditionsCases"
 CASES = (
     (
         "proof",
@@ -29,7 +29,7 @@ def evaluate(label, statement, tactics, directory):
     case = {"statement": statement, "imports": [FIXTURE]}
     source = directory / "Search.lean"
     paths = [directory / f"{name}.json" for name in ("left", "right", "join")]
-    commands = [goal_source({**case, "imports": [FIXTURE, "ATPResearch.Search.Partial"]}, "Export")]
+    commands = [goal_source({**case, "imports": [FIXTURE, "Helianthus.Search.Partial"]}, "Export")]
     for index, tactic in enumerate(tactics):
         commands.append(f'#atp_condition candidate{index} {json.dumps(str(paths[index]))} "branch {index}" via')
         commands.extend(f"  {line}" for line in tactic.splitlines())
